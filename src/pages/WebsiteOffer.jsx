@@ -1636,12 +1636,12 @@ function WebsiteOffer() {
     if (isPastSlot(bookingDate, bookingTime)) { setBookingError("Please select an upcoming date and time."); return; }
     setBookingStatus("submitting"); setBookingError("");
     try {
-      const response = await fetch("https://formsubmit.co/ajax/techuvodesign@gmail.com", {
+      const response = await fetch("https://formspree.io/f/mnjprdge", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
-          _subject: `TECHUVO STRATEGY CALL — ${inquiry.name} — ${bookingDate} ${formatTime(bookingTime)} ET`,
-          _replyto: inquiry.email.trim(),
+          subject: `TECHUVO STRATEGY CALL — ${inquiry.name} — ${bookingDate} ${formatTime(bookingTime)} ET`,
+          email_reply_to: inquiry.email.trim(),
           form_type: "Strategy call booking",
           name: inquiry.name.trim(),
           business_name: inquiry.business.trim() || "Not provided",
@@ -1688,14 +1688,13 @@ function WebsiteOffer() {
     setLeadMessage("");
     try {
       const params = new URLSearchParams(window.location.search);
-      // FormSubmit requires the recipient to activate this destination from its confirmation email.
-      const response = await fetch("https://formsubmit.co/ajax/techuvodesign@gmail.com", {
+      // Submit inquiry through Formspree.
+      const response = await fetch("https://formspree.io/f/mnjprdge", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
-          _subject: `Techuvo website inquiry — ${selectedTier}`,
-          _captcha: "true",
-          _replyto: inquiry.email.trim(),
+          subject: `Techuvo website inquiry — ${selectedTier}`,
+          email_reply_to: inquiry.email.trim(),
           name: inquiry.name.trim(),
           business_name: inquiry.business.trim() || "Not provided",
           business_niche: inquiry.niche.trim() || "Not provided",
