@@ -357,6 +357,19 @@ function Contact() {
 
       form.reset();
       setFormStatus("success");
+
+      // Meta Pixel: successful project request
+      if (typeof window.fbq === "function") {
+        try {
+          window.fbq("track", "Lead", {
+            content_name: "Techuvo Project Request",
+            content_category: "Contact Form"
+          });
+        } catch (trackingError) {
+          console.warn("Meta tracking unavailable", trackingError);
+        }
+      }
+
     } catch (error) {
       setFormStatus("submission-error");
     }
