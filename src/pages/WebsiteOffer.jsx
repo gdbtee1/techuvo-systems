@@ -1659,6 +1659,14 @@ function WebsiteOffer() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok || result.success === false || result.success === "false") throw new Error(result.message || "Unable to send your booking.");
       setBookingStatus("success");
+
+      // Meta Pixel: successful consultation request
+      if (typeof window.fbq === "function") {
+        window.fbq("track", "Schedule", {
+          content_name: "Techuvo Strategy Call"
+        });
+      }
+
       setBookingStep("booked");
     } catch (error) {
       setBookingStatus("error");
@@ -1695,7 +1703,12 @@ function WebsiteOffer() {
           phone: inquiry.phone.trim(),
           selected_tier: selectedTier,
           project_details: inquiry.message.trim(),
-          lead_source: "Bloomfield Hills Google Ads landing page",
+          lead_source: params.get("utm_source") ||
+            (params.get("fbclid") ? "Meta Ads" :
+            params.get("gclid") ? "Google Ads" : "Direct / Unknown"),
+          fbclid: params.get("fbclid") || "",
+          utm_medium: params.get("utm_medium") || "",
+          utm_content: params.get("utm_content") || "",
           page_url: window.location.href,
           utm_source: params.get("utm_source") || "",
           utm_campaign: params.get("utm_campaign") || "",
@@ -1707,6 +1720,15 @@ function WebsiteOffer() {
         throw new Error(result.message || "Submission failed. Please try again.");
       }
       setLeadStatus("success");
+
+      // Meta Pixel: successful website inquiry
+      if (typeof window.fbq === "function") {
+        window.fbq("track", "Lead", {
+          content_name: "Techuvo Website Inquiry",
+          content_category: selectedTier
+        });
+      }
+
       setLeadMessage("Your inquiry has been sent. Scheduling a call is optional.");
       setBookingStep("calendar");
       setTimeout(() => document.getElementById("inquiry")?.scrollIntoView({ behavior: "smooth" }), 60);
