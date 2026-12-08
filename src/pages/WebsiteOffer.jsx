@@ -1641,7 +1641,6 @@ function WebsiteOffer() {
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           subject: `TECHUVO STRATEGY CALL — ${inquiry.name} — ${bookingDate} ${formatTime(bookingTime)} ET`,
-          email_reply_to: inquiry.email.trim(),
           form_type: "Strategy call booking",
           name: inquiry.name.trim(),
           business_name: inquiry.business.trim() || "Not provided",
@@ -1694,7 +1693,7 @@ function WebsiteOffer() {
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           subject: `Techuvo website inquiry — ${selectedTier}`,
-          email_reply_to: inquiry.email.trim(),
+          form_type: "Website inquiry",
           name: inquiry.name.trim(),
           business_name: inquiry.business.trim() || "Not provided",
           business_niche: inquiry.niche.trim() || "Not provided",
@@ -1975,6 +1974,120 @@ function WebsiteOffer() {
               Build either side independently, or connect both into one growth system.
             </p>
           </div>
+        </div>
+      </section>
+
+
+      {/* MARKETING ECONOMICS */}
+      <section
+        id="marketing-economics"
+        className="relative border-b-[3px] border-slate-950 bg-[#fff8e8] px-4 py-14 sm:px-7 sm:py-20 lg:px-10"
+      >
+        <div className="mx-auto max-w-[94rem]">
+          <div className="grid gap-8 lg:grid-cols-[1fr_.85fr] lg:items-end">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[0.2em] text-blue-700">
+                The economics of growth
+              </p>
+              <h2 className="mt-5 max-w-[13ch] text-[clamp(2.9rem,6vw,6rem)] font-black leading-[0.88] tracking-[-0.065em]">
+                What could $500 in marketing
+                <span className="block text-[#ef4444]">
+                  generate?
+                </span>
+              </h2>
+            </div>
+
+            <p className="max-w-xl text-base font-semibold leading-7 text-slate-600 sm:text-lg">
+              Marketing is more than buying clicks. It is about
+              understanding what it costs to acquire a customer
+              relative to what that customer is worth to your business.
+              Consider this hypothetical service business.
+            </p>
+          </div>
+
+          <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-3">
+            {[
+              ["$500", "Advertising investment", "Total media spend in this example.", "#ffd86b"],
+              ["$25", "Cost per lead", "Assumed cost to generate one inquiry.", "#aeecef"],
+              ["20", "Customer inquiries", "$500 divided by $25 per lead.", "#d8ccff"],
+              ["20%", "Lead closing rate", "Assumed percentage becoming customers.", "#ffb6ae"],
+              ["4", "New customers", "20 inquiries multiplied by 20%.", "#b7e9c9"],
+              ["$1,500", "Average transaction", "Assumed revenue per new customer.", "#ffd86b"],
+            ].map(([value, label, description, color]) => (
+              <motion.div
+                key={label}
+                whileHover={{ y: -4 }}
+                className="border-[3px] border-slate-950 p-4 shadow-[5px_6px_0_#0f172a] sm:p-7"
+                style={{ backgroundColor: color }}
+              >
+                <p className="text-[clamp(2rem,5vw,4rem)] font-black leading-none tracking-[-0.06em]">
+                  {value}
+                </p>
+                <h3 className="mt-4 text-sm font-black sm:text-lg">
+                  {label}
+                </h3>
+                <p className="mt-2 text-xs font-semibold leading-5 text-slate-700 sm:text-sm">
+                  {description}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="mt-7 grid gap-6 border-[3px] border-slate-950 bg-slate-950 p-6 text-white shadow-[8px_9px_0_#16b7d3] sm:p-9 lg:grid-cols-3">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[0.15em] text-slate-300">
+                Potential gross revenue
+              </p>
+              <p className="mt-3 text-5xl font-black tracking-[-0.06em] text-[#6ee7b7] sm:text-7xl">
+                $6,000
+              </p>
+            </div>
+            <div className="border-t border-white/20 pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+              <p className="text-xs font-black uppercase tracking-[0.15em] text-slate-300">
+                Advertising cost per customer
+              </p>
+              <p className="mt-3 text-5xl font-black tracking-[-0.06em]">
+                $125
+              </p>
+            </div>
+            <div className="border-t border-white/20 pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+              <p className="text-xs font-black uppercase tracking-[0.15em] text-slate-300">
+                Return on ad spend
+              </p>
+              <p className="mt-3 text-5xl font-black tracking-[-0.06em] text-yellow-300">
+                12x
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-8 border-l-[5px] border-blue-600 bg-white p-5 sm:p-7">
+            <h3 className="text-2xl font-black tracking-tight">
+              Measure. Learn. Optimize.
+            </h3>
+            <p className="mt-3 max-w-4xl text-sm font-semibold leading-7 text-slate-600 sm:text-base">
+              Techuvo focuses on measuring traffic, conversion rates,
+              inquiry costs, lead quality and customer acquisition costs.
+              These metrics help identify where improvements can be made
+              before increasing advertising investment.
+            </p>
+            <p className="mt-4 text-xs font-semibold leading-5 text-slate-500">
+              Illustrative example only. These figures are hypothetical,
+              not historical client results, forecasts or guarantees.
+              Actual performance varies by market, offer, competition,
+              lead quality and sales execution. Gross revenue is not
+              profit. Website, management, fulfillment and other
+              operating costs are excluded. This example assumes the
+              entire $500 is spent on advertising.
+            </p>
+          </div>
+
+          <a
+            href="#inquiry"
+            className="mt-8 inline-flex min-h-14 items-center justify-center gap-3 rounded-full border-[3px] border-slate-950 bg-yellow-300 px-7 py-4 text-sm font-black shadow-[6px_7px_0_#0f172a] transition hover:-translate-y-1"
+          >
+            Discuss your business growth
+            <ArrowRight className="h-5 w-5" />
+          </a>
         </div>
       </section>
 
