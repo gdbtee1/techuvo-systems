@@ -1,919 +1,308 @@
-import { useEffect } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 
-const services = [
-  {
-    number: "01",
-    title: "Detroit Website Design",
-    description:
-      "Custom website design focused on credibility, clear messaging, mobile usability, and stronger customer action.",
-    to: "/services/website-development",
-  },
-  {
-    number: "02",
-    title: "Website Redesign",
-    description:
-      "Modernize an outdated, slow, confusing, or poorly structured website without losing the identity of your business.",
-    to: "/services/website-development",
-  },
-  {
-    number: "03",
-    title: "Landing Page Development",
-    description:
-      "Focused pages for Detroit advertising campaigns, promotions, service offers, lead generation, and appointment requests.",
-    to: "/services/landing-pages",
-  },
-  {
-    number: "04",
-    title: "Brand Identity",
-    description:
-      "A consistent visual system that helps your company look established across its website, marketing, and customer touchpoints.",
-    to: "/services/brand-identity",
-  },
-  {
-    number: "05",
-    title: "Business Automation",
-    description:
-      "Practical digital workflows that organize leads, reduce repetitive work, and improve how customer information moves through your business.",
-    to: "/services/automation-systems",
-  },
-  {
-    number: "06",
-    title: "Local SEO Foundations",
-    description:
-      "Search-friendly page structure, city relevance, service content, metadata, internal links, and technical foundations for local visibility.",
-    to: "/contact",
-  },
+// Confirm this is still your Cash App account before publishing.
+const CASH_TAG = "$LuanHunt";
+const CASH_APP_URL = "https://cash.app/$LuanHunt";
+const PHONE_DISPLAY = "(313) 450-7265";
+const PHONE_LINK = "+13134507265";
+const AMOUNTS = [10, 25, 50, 100, 250];
+const IMAGE_BASE = `${import.meta.env.BASE_URL}fundraiser/`;
+
+// Put the original images in public/fundraiser/ using these filenames.
+const photos = {
+  hero: "portrait.jpg",
+  childhood: "childhood.jpg",
+  meta: "meta-dashboard.jpg",
+  registration: "business-registration.jpg",
+  software: "software-project.jpg",
+  portfolio: "client-project.jpg",
+};
+
+const evidence = [
+  { image: photos.meta, title: "Investing in my own growth", detail: "I have put my own money into advertising, learning customer acquisition and improving my sales process.", alt: "My Meta advertising dashboard" },
+  { image: photos.registration, title: "Building a real business", detail: "I registered Techuvo LLC and began building a digital services business serving real clients.", alt: "Techuvo LLC registration document" },
+  { image: photos.software, title: "Developing software", detail: "I am building software projects, including a 3D architectural design platform, while continuing to improve my technical skills.", alt: "Screenshot of my architectural software project" },
+  { image: photos.portfolio, title: "Putting my skills to work", detail: "I have developed websites and digital systems for businesses and organizations through Techuvo.", alt: "Screenshot of a client website project" },
 ];
 
-const industries = [
-  "Contractors and home-service companies",
-  "Automotive repair and transportation businesses",
-  "Restaurants and food-service companies",
-  "Healthcare and care-service providers",
-  "Education programs and childcare organizations",
-  "Real estate and property-service businesses",
-  "Law firms and professional services",
-  "Nonprofits, churches, and community organizations",
-  "Authors, media companies, and creative professionals",
-];
+// Add dated updates here only after the activity has actually happened.
+// Example: { date: "2027-01-10", title: "...", detail: "..." }
+const updates = [];
 
-const process = [
-  {
-    number: "01",
-    title: "Detroit market discovery",
-    description:
-      "We identify your services, target customers, local competition, current website problems, and the action you want visitors to take.",
-  },
-  {
-    number: "02",
-    title: "Page and search strategy",
-    description:
-      "We organize your core service pages, Detroit-specific content, calls to action, internal links, and customer journey.",
-  },
-  {
-    number: "03",
-    title: "Responsive design",
-    description:
-      "Your website is designed to remain clear, professional, and easy to use across phones, tablets, laptops, and larger screens.",
-  },
-  {
-    number: "04",
-    title: "Development and testing",
-    description:
-      "The approved design is developed, tested, refined, and prepared for search engines and real customers.",
-  },
-  {
-    number: "05",
-    title: "Launch and growth",
-    description:
-      "Your website is connected, reviewed, launched, and positioned for future service pages, city pages, campaigns, and content.",
-  },
-];
+const button = "inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700";
+const primary = `${button} bg-emerald-800 text-white hover:bg-emerald-900`;
+const secondary = `${button} border border-stone-300 bg-white text-stone-900 hover:bg-stone-100`;
+const container = "mx-auto w-full max-w-6xl px-5 sm:px-8";
+const section = "py-16 sm:py-24";
+const eyebrow = "text-xs font-extrabold uppercase tracking-[0.18em] text-emerald-800";
+const heading = "mt-3 text-3xl font-bold leading-tight tracking-tight text-stone-950 sm:text-5xl";
+const body = "text-base leading-8 text-stone-600 sm:text-lg";
+const money = (n) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(n).replace(/\.00$/, "");
 
-const frequentlyAskedQuestions = [
-  {
-    question: "How much does a business website cost in Detroit?",
-    answer:
-      "The price depends on the number of pages, content requirements, custom functionality, design complexity, and ongoing support. Techuvo offers focused landing pages, small business websites, and larger custom projects based on the actual business need.",
-  },
-  {
-    question: "Can Techuvo redesign my existing Detroit business website?",
-    answer:
-      "Yes. Techuvo can rebuild an outdated or underperforming website with stronger structure, responsive design, clearer service messaging, better calls to action, and a more professional visual system.",
-  },
-  {
-    question: "Do you only work with businesses located in Detroit?",
-    answer:
-      "No. Techuvo serves businesses throughout Detroit, Southeast Michigan, and beyond. The Detroit page is specifically designed for businesses targeting customers in Detroit and nearby communities.",
-  },
-  {
-    question: "Can you help my website appear in Detroit searches?",
-    answer:
-      "Techuvo can build the technical and content foundations for local visibility, including useful Detroit-specific content, descriptive titles, service pages, internal links, responsive design, and search-friendly structure. Rankings also depend on competition, business prominence, reviews, links, and ongoing activity.",
-  },
-  {
-    question: "Will my website work well on mobile phones?",
-    answer:
-      "Yes. Every Techuvo website is designed responsively so content, navigation, forms, calls to action, and imagery remain usable across smaller and larger screens.",
-  },
-  {
-    question: "Can you connect forms, booking tools, analytics, or a CRM?",
-    answer:
-      "Yes. Depending on the project, Techuvo can connect inquiry forms, booking systems, analytics, customer-management tools, email workflows, payment systems, and other business software.",
-  },
-];
+function Arrow() {
+  return <span aria-hidden="true">→</span>;
+}
 
-const nearbyLocations = [
-  {
-    city: "Dearborn",
-    description: "Website design and digital systems for Dearborn businesses.",
-    to: "/locations/dearborn",
-  },
-  {
-    city: "Southfield",
-    description:
-      "Professional website development for Southfield companies and organizations.",
-    to: "/locations/southfield",
-  },
-  {
-    city: "Livonia",
-    description:
-      "Responsive business websites for companies serving Livonia and nearby areas.",
-    to: "/locations/livonia",
-  },
-];
-
-function ArrowIcon() {
+function Photo({ file, alt, className = "", eager = false }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
   return (
-    <svg
-      aria-hidden="true"
-      className="button-icon"
-      fill="none"
-      viewBox="0 0 20 20"
-    >
-      <path
-        d="M4.5 10h11m-4.25-4.25L15.5 10l-4.25 4.25"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="1.7"
-      />
-    </svg>
+    <img
+      src={`${IMAGE_BASE}${file}`}
+      alt={alt}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      onError={() => setFailed(true)}
+      className={`block w-full ${className}`}
+    />
   );
 }
 
-function CheckIcon() {
+function DonationCard() {
+  const [selected, setSelected] = useState(25);
+  const [custom, setCustom] = useState("");
+  const amount = selected === "custom" ? Number(custom) : selected;
+  const valid = selected !== "custom" || (/^\d+(\.\d{1,2})?$/.test(custom) && Number.isFinite(amount) && amount > 0);
+
   return (
-    <svg
-      aria-hidden="true"
-      className="h-4 w-4"
-      fill="none"
-      viewBox="0 0 20 20"
-    >
-      <path
-        d="m5 10.5 3 3L15 6.75"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="1.8"
-      />
-    </svg>
+    <div className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-xl sm:p-8">
+      <span className={eyebrow}>Make a contribution</span>
+      <h2 className="mt-3 text-3xl font-bold tracking-tight text-stone-950">Help me take the next step.</h2>
+      <p className="mt-3 text-sm leading-7 text-stone-600">Choose an amount that feels right for you. Every contribution is voluntary and appreciated.</p>
+      <fieldset className="mt-6">
+        <legend className="mb-3 text-sm font-bold text-stone-900">Select your donation amount</legend>
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          {[...AMOUNTS, "custom"].map((item) => (
+            <button key={item} type="button" aria-pressed={selected === item}
+              onClick={() => setSelected(item)}
+              className={`min-h-[54px] rounded-xl border px-2 py-3 text-sm font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 sm:text-base ${selected === item ? "border-emerald-800 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-800" : "border-stone-200 bg-white text-stone-800 hover:border-emerald-700"}`}>
+              {item === "custom" ? "Custom" : money(item)}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      {selected === "custom" && (
+        <div className="mt-4">
+          <label htmlFor="custom-donation" className="text-sm font-bold text-stone-800">Custom amount (USD)</label>
+          <input id="custom-donation" type="text" inputMode="decimal" value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="Enter amount" className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 text-base outline-none focus:border-emerald-800 focus:ring-1 focus:ring-emerald-800" />
+          {custom && !valid && <p className="mt-2 text-sm text-red-700">Enter a positive dollar amount with up to two decimal places.</p>}
+        </div>
+      )}
+      {valid ? (
+        <a href={CASH_APP_URL} target="_blank" rel="noopener noreferrer" className={`${primary} mt-5 w-full`}>
+          Continue to Cash App <Arrow />
+        </a>
+      ) : (
+        <button type="button" disabled className="mt-5 min-h-[52px] w-full rounded-full bg-stone-200 px-6 text-sm font-bold text-stone-500">Enter a valid amount to continue</button>
+      )}
+      <div aria-live="polite" className="mt-4 rounded-xl bg-stone-50 p-4 text-sm leading-6 text-stone-700">
+        {valid ? <>Your selected amount: <strong>{money(amount)}</strong>. Enter this amount in Cash App and confirm the recipient is <strong>{CASH_TAG}</strong> before sending.</> : "Select an amount to continue."}
+      </div>
+      <p className="mt-4 text-xs leading-6 text-stone-500">This is a personal fundraiser, not a registered charity or an investment offering. Contributions do not purchase equity, services, or a financial return. Payments are completed in Cash App, not on this website.</p>
+    </div>
   );
 }
 
-function LocationIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="h-6 w-6"
-      fill="none"
-      viewBox="0 0 24 24"
-    >
-      <path
-        d="M12 21s6-5.3 6-11a6 6 0 1 0-12 0c0 5.7 6 11 6 11Z"
-        stroke="currentColor"
-        strokeLinejoin="round"
-        strokeWidth="1.7"
-      />
-      <circle
-        cx="12"
-        cy="10"
-        r="2.2"
-        stroke="currentColor"
-        strokeWidth="1.7"
-      />
-    </svg>
-  );
+function ShareButton({ className }) {
+  const [message, setMessage] = useState("");
+  async function share() {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Help me build a new future", url });
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        setMessage("Link copied.");
+      } else {
+        setMessage("Copy the page address from your browser to share it.");
+      }
+    } catch (err) {
+      if (err?.name !== "AbortError") setMessage("Copy the page address from your browser to share it.");
+    }
+  }
+  return <div><button type="button" onClick={share} className={className}>Share my story <Arrow /></button><span aria-live="polite" className="block mt-1 text-xs">{message}</span></div>;
 }
 
+// Keep the existing component name and export so your current route still works.
 function Detroit() {
   useEffect(() => {
-    const previousTitle = document.title;
-
-    document.title =
-      "Detroit Website Design Company | Web Development & SEO | Techuvo";
-
-    const description =
-      "Techuvo provides custom website design, website development, landing pages, branding, local SEO foundations, and digital automation for Detroit businesses.";
-
-    let metaDescription = document.querySelector(
-      'meta[name="description"]',
-    );
-
-    const createdDescription = !metaDescription;
-
-    if (!metaDescription) {
-      metaDescription = document.createElement("meta");
-      metaDescription.setAttribute("name", "description");
-      document.head.appendChild(metaDescription);
-    }
-
-    const previousDescription =
-      metaDescription.getAttribute("content");
-
-    metaDescription.setAttribute("content", description);
-
-    let canonical = document.querySelector(
-      'link[rel="canonical"]',
-    );
-
+    const oldTitle = document.title;
+    document.title = "My Past Was Not My Choice. My Future Is. | Personal Fundraiser";
+    const description = "Support my journey toward medical care, independence and building a sustainable future through entrepreneurship.";
+    const cleanups = [];
+    const setMeta = (selector, attributes, value) => {
+      let el = document.head.querySelector(selector);
+      const created = !el;
+      if (created) {
+        el = document.createElement("meta");
+        Object.entries(attributes).forEach(([key, val]) => el.setAttribute(key, val));
+        document.head.appendChild(el);
+      }
+      const previous = el.getAttribute("content");
+      el.setAttribute("content", value);
+      cleanups.push(() => created ? el.remove() : previous === null ? el.removeAttribute("content") : el.setAttribute("content", previous));
+    };
+    setMeta('meta[name="description"]', { name: "description" }, description);
+    setMeta('meta[property="og:title"]', { property: "og:title" }, document.title);
+    setMeta('meta[property="og:description"]', { property: "og:description" }, description);
+    setMeta('meta[property="og:image"]', { property: "og:image" }, new URL(`${IMAGE_BASE}${photos.hero}`, window.location.origin).href);
+    let canonical = document.head.querySelector('link[rel="canonical"]');
     const createdCanonical = !canonical;
-
-    if (!canonical) {
+    if (createdCanonical) {
       canonical = document.createElement("link");
-      canonical.setAttribute("rel", "canonical");
+      canonical.rel = "canonical";
       document.head.appendChild(canonical);
     }
-
     const previousCanonical = canonical.getAttribute("href");
-
-    canonical.setAttribute(
-      "href",
-      "https://techuvo.dev/locations/detroit",
-    );
-
-    let structuredData = document.getElementById(
-      "detroit-location-structured-data",
-    );
-
-    if (!structuredData) {
-      structuredData = document.createElement("script");
-      structuredData.id = "detroit-location-structured-data";
-      structuredData.type = "application/ld+json";
-      document.head.appendChild(structuredData);
-    }
-
-    structuredData.textContent = JSON.stringify({
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "ProfessionalService",
-          name: "Techuvo",
-          url: "https://techuvo.dev/locations/detroit",
-          email: "hello@techuvo.dev",
-          areaServed: {
-            "@type": "City",
-            name: "Detroit",
-            containedInPlace: {
-              "@type": "State",
-              name: "Michigan",
-            },
-          },
-          serviceType: [
-            "Website Design",
-            "Website Development",
-            "Landing Page Development",
-            "Brand Identity",
-            "Local SEO",
-            "Business Automation",
-          ],
-          description,
-        },
-        {
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            {
-              "@type": "ListItem",
-              position: 1,
-              name: "Home",
-              item: "https://techuvo.dev/",
-            },
-            {
-              "@type": "ListItem",
-              position: 2,
-              name: "Locations",
-              item: "https://techuvo.dev/#locations",
-            },
-            {
-              "@type": "ListItem",
-              position: 3,
-              name: "Detroit",
-              item: "https://techuvo.dev/locations/detroit",
-            },
-          ],
-        },
-        {
-          "@type": "FAQPage",
-          mainEntity: frequentlyAskedQuestions.map((faq) => ({
-            "@type": "Question",
-            name: faq.question,
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: faq.answer,
-            },
-          })),
-        },
-      ],
-    });
-
+    canonical.href = `${window.location.origin}${window.location.pathname}${window.location.hash.split("?")[0]}`;
     return () => {
-      document.title = previousTitle;
-
-      if (createdDescription) {
-        metaDescription.remove();
-      } else if (previousDescription !== null) {
-        metaDescription.setAttribute(
-          "content",
-          previousDescription,
-        );
-      } else {
-        metaDescription.removeAttribute("content");
-      }
-
-      if (createdCanonical) {
-        canonical.remove();
-      } else if (previousCanonical !== null) {
-        canonical.setAttribute("href", previousCanonical);
-      } else {
-        canonical.removeAttribute("href");
-      }
-
-      structuredData.remove();
+      document.title = oldTitle;
+      cleanups.forEach((cleanup) => cleanup());
+      if (createdCanonical) canonical.remove();
+      else if (previousCanonical === null) canonical.removeAttribute("href");
+      else canonical.setAttribute("href", previousCanonical);
     };
   }, []);
 
+  // Using scrollIntoView instead of hash links also works with HashRouter.
+  function goTo(id) {
+    const target = document.getElementById(id);
+    if (!target) return;
+    target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    target.focus({ preventScroll: true });
+  }
+
   return (
-    <>
-      <section className="hero-section architecture-grid">
-        <div
-          aria-hidden="true"
-          className="glow-orb"
-          style={{
-            left: "-8rem",
-            top: "9rem",
-          }}
-        />
-
-        <div
-          aria-hidden="true"
-          className="glow-orb glow-orb-secondary"
-          style={{
-            right: "-10rem",
-            top: "10rem",
-          }}
-        />
-
-        <div className="site-container">
-          <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-            <div>
-              <div className="inline-flex w-fit items-center gap-2 rounded-full border border-blue-200 bg-white/85 px-3.5 py-2 text-xs font-extrabold uppercase tracking-[0.14em] text-blue-700 shadow-sm backdrop-blur-xl">
-                <LocationIcon />
-                Detroit, Michigan
-              </div>
-
-              <h1 className="page-heading mt-6">
-                Detroit website design built to strengthen your business.
-              </h1>
-
-              <p className="body-large mt-6">
-                Techuvo creates modern websites, landing pages, brand systems,
-                and digital workflows for Detroit businesses that need to look
-                more professional, communicate more clearly, and generate more
-                opportunities online.
-              </p>
-
-              <p className="body-copy mt-5 max-w-2xl">
-                Whether you are launching a new company, replacing an outdated
-                website, promoting a local service, or improving your digital
-                operations, Techuvo builds around the actual needs of your
-                business and customers.
-              </p>
-
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link to="/contact" className="button button-primary">
-                  Start your Detroit project
-                  <ArrowIcon />
-                </Link>
-
-                <Link
-                  to="/portfolio"
-                  className="button button-secondary"
-                >
-                  View our work
-                  <ArrowIcon />
-                </Link>
-              </div>
-
-              <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
-                {[
-                  "Detroit-focused content",
-                  "Responsive on every screen",
-                  "Custom business strategy",
-                ].map((item) => (
-                  <div
-                    key={item}
-                    className="flex items-center gap-2 text-sm font-semibold text-slate-600"
-                  >
-                    <span className="grid h-6 w-6 place-items-center rounded-full bg-blue-50 text-blue-700">
-                      <CheckIcon />
-                    </span>
-                    {item}
-                  </div>
-                ))}
-              </div>
+    <main className="bg-[#f7f5ef] text-stone-950 pb-20 sm:pb-0">
+      {/* 01 — HERO */}
+      <section className="border-b border-stone-200 py-10 sm:py-16 lg:py-24">
+        <div className={`${container} grid items-center gap-9 lg:grid-cols-2 lg:gap-14`}>
+          <div>
+            <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold uppercase tracking-wide text-emerald-900">A personal fundraiser · Michigan</span>
+            <h1 className="mt-6 text-[clamp(2.6rem,6vw,5.5rem)] font-bold leading-[1.04] tracking-[-0.055em]">My past was not my choice. <span className="text-emerald-800">My future is.</span></h1>
+            <p className={`${body} mt-6`}>I’m 18 years old, rebuilding my life after childhood instability, foster care and vision loss. I’m working to address my medical needs and build a business that can help me become financially independent.</p>
+            <p className="mt-4 text-base leading-7 text-stone-700">I cannot change where I started, but I can change what comes next.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <button type="button" onClick={() => goTo("fundraiser-donate")} className={primary}>Support my journey <Arrow /></button>
+              <button type="button" onClick={() => goTo("fundraiser-story")} className={secondary}>Read my story</button>
             </div>
-
-            <div className="surface-card overflow-hidden p-3 sm:p-4">
-              <div className="relative min-h-[34rem] overflow-hidden rounded-[1.5rem] bg-slate-950 p-5 text-white sm:p-7">
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 opacity-20"
-                  style={{
-                    backgroundImage:
-                      "linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)",
-                    backgroundSize: "32px 32px",
-                  }}
-                />
-
-                <div
-                  aria-hidden="true"
-                  className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-500/30 blur-[90px]"
-                />
-
-                <div className="relative flex h-full min-h-[30rem] flex-col">
-                  <div className="flex items-center justify-between gap-4">
-                    <p className="text-[0.68rem] font-extrabold uppercase tracking-[0.16em] text-blue-300">
-                      Detroit digital presence
-                    </p>
-
-                    <span className="inline-flex items-center gap-2 text-[0.65rem] font-bold uppercase tracking-[0.12em] text-slate-400">
-                      <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                      Active
-                    </span>
-                  </div>
-
-                  <h2 className="mt-8 text-3xl font-bold tracking-[-0.045em] sm:text-4xl">
-                    Be easier to find, understand, trust, and contact.
-                  </h2>
-
-                  <p className="mt-5 text-sm leading-7 text-slate-300 sm:text-base">
-                    Detroit customers often compare several businesses before
-                    calling. Your website should quickly explain what you do,
-                    where you work, why customers should trust you, and how to
-                    take the next step.
-                  </p>
-
-                  <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                    {[
-                      "Clear service pages",
-                      "Local market relevance",
-                      "Trust-focused presentation",
-                      "Strong inquiry paths",
-                      "Mobile-first structure",
-                      "Scalable city coverage",
-                    ].map((item, index) => (
-                      <div
-                        key={item}
-                        className="rounded-2xl border border-white/10 bg-white/[0.055] p-4"
-                      >
-                        <span className="text-xs font-extrabold text-blue-200">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-
-                        <p className="mt-3 text-sm font-bold text-white">
-                          {item}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="mt-auto border-t border-white/10 pt-6">
-                    <p className="text-xs font-semibold leading-6 text-slate-400">
-                      Serving Detroit businesses and organizations throughout
-                      the city and surrounding Southeast Michigan communities.
-                    </p>
-                  </div>
-                </div>
-              </div>
+          </div>
+          <div className="overflow-hidden rounded-[2rem] border border-stone-200 bg-white shadow-lg">
+            <Photo file={photos.hero} alt="My original personal portrait" eager className="max-h-[650px] object-contain" />
+            <div className="border-t border-stone-100 p-5 sm:p-6">
+              <p className="text-xs font-bold uppercase tracking-widest text-emerald-800">From survival to independence</p>
+              <p className="mt-2 text-xl font-bold">Building a life of my own.</p>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="section bg-white">
-        <div className="site-container">
-          <div className="section-header">
-            <div className="section-header-copy">
-              <span className="eyebrow">Detroit Web Services</span>
-
-              <h2 className="section-heading">
-                Website and digital services built around local business goals.
-              </h2>
-            </div>
-
-            <p className="section-header-description">
-              Techuvo can support a complete digital presence or solve one
-              focused problem, from redesigning an old website to creating a
-              landing page for a Detroit advertising campaign.
-            </p>
+      {/* 02 — DONATION */}
+      <section id="fundraiser-donate" tabIndex={-1} className={`${section} scroll-mt-24 bg-[#e9eee6] outline-none`}>
+        <div className={`${container} grid items-center gap-10 lg:grid-cols-2 lg:gap-16`}>
+          <div>
+            <p className={eyebrow}>Support my next chapter</p>
+            <h2 className={heading}>A chance to build something lasting.</h2>
+            <p className={`${body} mt-5`}>Your support can help me move closer to getting the medical care I need while continuing to develop the skills, tools and business that I hope will provide long-term stability.</p>
+            <p className="mt-4 text-base leading-7 text-stone-700">If you cannot contribute financially, sharing my story is also a meaningful way to help.</p>
+            <div className="mt-6"><ShareButton className={secondary} /></div>
           </div>
-
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {services.map((service) => (
-              <Link
-                key={service.number}
-                to={service.to}
-                className="group room-card min-h-[20rem]"
-              >
-                <div className="room-card-content">
-                  <div className="room-card-header">
-                    <span className="grid h-11 w-11 place-items-center rounded-xl border border-blue-200 bg-blue-50 text-xs font-extrabold text-blue-700">
-                      {service.number}
-                    </span>
-
-                    <span className="room-status">Available</span>
-                  </div>
-
-                  <h3 className="card-heading mt-6">
-                    {service.title}
-                  </h3>
-
-                  <p className="body-copy mt-4">
-                    {service.description}
-                  </p>
-
-                  <span className="mt-auto inline-flex items-center gap-2 pt-8 text-sm font-extrabold text-blue-700 transition group-hover:gap-3">
-                    Explore service
-                    <ArrowIcon />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
+          <DonationCard />
         </div>
       </section>
 
-      <section className="section architecture-grid">
-        <div className="site-container">
-          <div className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
-            <div>
-              <span className="eyebrow">Detroit Industries</span>
-
-              <h2 className="section-heading mt-5">
-                Built for the businesses that keep Detroit moving.
-              </h2>
-
-              <p className="body-large mt-6">
-                Different industries need different kinds of trust, information,
-                imagery, calls to action, and customer journeys.
-              </p>
-
-              <p className="body-copy mt-5">
-                A contractor website should make estimates easy to request. An
-                automotive website should clearly explain services and contact
-                options. A care provider should communicate safety, experience,
-                and compassion. Techuvo shapes the website around how customers
-                evaluate your specific business.
-              </p>
-
-              <Link
-                to="/contact"
-                className="button button-primary mt-8"
-              >
-                Discuss your industry
-                <ArrowIcon />
-              </Link>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              {industries.map((industry, index) => (
-                <article
-                  key={industry}
-                  className="flex items-center gap-4 rounded-[1.35rem] border border-slate-200 bg-white p-5 shadow-sm"
-                >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-xs font-extrabold text-blue-700">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-
-                  <p className="text-sm font-bold leading-6 text-slate-800">
-                    {industry}
-                  </p>
-                </article>
-              ))}
+      {/* 03 — MY STORY */}
+      <section id="fundraiser-story" tabIndex={-1} className={`${section} scroll-mt-24 bg-white outline-none`}>
+        <div className={`${container} grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16`}>
+          <div>
+            <Photo file={photos.childhood} alt="An original photograph from my childhood" className="rounded-[1.75rem] border border-stone-200 object-contain" />
+            <div className="mt-5 border-l-4 border-emerald-800 pl-5 py-2"><p className="text-2xl font-bold leading-snug tracking-tight">I want to build the stability I never had growing up.</p></div>
+          </div>
+          <div>
+            <span className={eyebrow}>01 / My story</span>
+            <h2 className={heading}>I refuse to let my childhood determine the rest of my life.</h2>
+            <div className={`${body} mt-6 space-y-5`}>
+              <p>Growing up, I experienced things that no child should have to face. My father struggled with alcohol, and as a result of his actions during my childhood, I lost vision in one eye. My mother left me to the foster care system, and stability was something I rarely experienced.</p>
+              <p>Now, at 18, I am taking responsibility for building my own future. I still face medical needs related to my eye, but I have also found a direction through technology, software development and entrepreneurship.</p>
+              <p>I decided to start building my life now rather than wait for my circumstances to improve on their own. I want to create a sustainable business, support myself and have control over the direction of my life.</p>
+              <p>I am sharing my story because I want people to understand both where I have come from and the effort I am already putting into where I am going.</p>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="section bg-white">
-        <div className="site-container">
-          <div className="section-header">
-            <div className="section-header-copy">
-              <span className="eyebrow">How It Works</span>
-
-              <h2 className="section-heading">
-                A structured process for Detroit website projects.
-              </h2>
-            </div>
-
-            <p className="section-header-description">
-              Every phase connects the business strategy, local relevance,
-              visual direction, development, testing, and launch.
-            </p>
+      {/* 04 — MY COMMITMENT */}
+      <section className={section}>
+        <div className={container}>
+          <span className={eyebrow}>02 / My commitment</span>
+          <h2 className={`${heading} max-w-3xl`}>I’m not waiting for my future to happen. I’m building it.</h2>
+          <p className={`${body} mt-5 max-w-3xl`}>Before asking for support, I began investing in myself: learning technology, registering my business, building software and testing how to acquire customers.</p>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
+            <div className="rounded-2xl bg-emerald-900 p-6 text-white sm:p-8"><p className="text-4xl font-bold tracking-tight">$1,800+</p><p className="mt-2 font-bold">Personally invested</p><p className="mt-2 text-sm leading-6 text-emerald-100">My own reported spending on learning, lead generation and developing my business skills.</p></div>
+            <div className="rounded-2xl border border-stone-200 bg-white p-6 sm:p-8"><p className="text-4xl font-bold tracking-tight">Techuvo LLC</p><p className="mt-2 font-bold">Registered business</p><p className="mt-2 text-sm leading-6 text-stone-600">Building websites, software and digital systems for businesses.</p><a className="mt-4 inline-flex text-sm font-bold text-emerald-800 underline" href="https://techuvo.dev/" target="_blank" rel="noopener noreferrer">Visit my business <Arrow /></a></div>
           </div>
-
-          <div className="space-y-5">
-            {process.map((step) => (
-              <article
-                key={step.number}
-                className="grid gap-5 rounded-[1.55rem] border border-slate-200 bg-slate-50 p-5 sm:grid-cols-[4rem_1fr] sm:p-7"
-              >
-                <span className="grid h-12 w-12 place-items-center rounded-2xl border border-blue-200 bg-blue-50 text-sm font-extrabold text-blue-700">
-                  {step.number}
-                </span>
-
-                <div>
-                  <h3 className="text-xl font-bold tracking-[-0.035em] text-slate-950">
-                    {step.title}
-                  </h3>
-
-                  <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">
-                    {step.description}
-                  </p>
-                </div>
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
+            {evidence.map((item) => (
+              <article key={item.title} className="overflow-hidden rounded-[1.5rem] border border-stone-200 bg-white">
+                <Photo file={item.image} alt={item.alt} className="max-h-[360px] border-b border-stone-100 bg-stone-50 object-contain" />
+                <div className="p-6"><h3 className="text-xl font-bold tracking-tight">{item.title}</h3><p className="mt-3 text-sm leading-7 text-stone-600 sm:text-base">{item.detail}</p></div>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="section architecture-grid">
-        <div className="site-container">
-          <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
-            <div className="surface-card p-5 sm:p-7 lg:p-9">
-              <span className="eyebrow">Local Visibility</span>
-
-              <h2 className="section-heading mt-5">
-                A Detroit page should provide value beyond repeating the city
-                name.
-              </h2>
-
-              <p className="body-large mt-6">
-                Strong local visibility depends on relevance, usefulness,
-                technical quality, business authority, and consistent activity.
-              </p>
-
-              <p className="body-copy mt-5">
-                Techuvo builds location pages with distinct service content,
-                customer questions, nearby markets, useful internal links,
-                clear metadata, mobile usability, and natural local context.
-                Those foundations can work alongside your Google Business
-                Profile, customer reviews, citations, backlinks, and ongoing
-                content.
-              </p>
-
-              <div className="mt-7 grid gap-3 sm:grid-cols-2">
-                {[
-                  "Unique Detroit page copy",
-                  "Descriptive page title",
-                  "Search-friendly headings",
-                  "Service internal links",
-                  "Nearby city connections",
-                  "FAQ structured data",
-                  "Responsive page structure",
-                  "Clear project calls to action",
-                ].map((item) => (
-                  <div
-                    key={item}
-                    className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4"
-                  >
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-blue-50 text-blue-700">
-                      <CheckIcon />
-                    </span>
-
-                    <span className="text-sm font-bold text-slate-700">
-                      {item}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="relative overflow-hidden rounded-[1.75rem] bg-slate-950 p-6 text-white shadow-[0_28px_75px_rgba(15,23,42,0.16)] sm:p-8 lg:p-10">
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 opacity-20"
-                style={{
-                  backgroundImage:
-                    "linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)",
-                  backgroundSize: "34px 34px",
-                }}
-              />
-
-              <div className="relative">
-                <p className="text-xs font-extrabold uppercase tracking-[0.15em] text-blue-300">
-                  Detroit search foundation
-                </p>
-
-                <h3 className="mt-4 text-3xl font-bold tracking-[-0.045em] sm:text-4xl">
-                  Build one strong local presence, then expand deliberately.
-                </h3>
-
-                <p className="mt-5 text-sm leading-7 text-slate-300 sm:text-base">
-                  The goal is not to publish dozens of nearly identical pages.
-                  The goal is to build useful pages for the cities and services
-                  your business can genuinely support.
-                </p>
-
-                <div className="mt-8 space-y-3">
-                  {[
-                    "Detroit website design",
-                    "Detroit website development",
-                    "Detroit small business websites",
-                    "Detroit landing page design",
-                    "Detroit website redesign",
-                    "Detroit local SEO website structure",
-                  ].map((term, index) => (
-                    <div
-                      key={term}
-                      className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.055] px-4 py-4"
-                    >
-                      <span className="text-sm font-bold text-white">
-                        {term}
-                      </span>
-
-                      <span className="text-xs font-extrabold text-blue-200">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                <Link
-                  to="/contact"
-                  className="mt-8 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-extrabold text-slate-950 transition hover:-translate-y-1 hover:bg-blue-50 sm:w-auto"
-                >
-                  Build your local presence
-                  <ArrowIcon />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section bg-white">
-        <div className="site-container">
-          <div className="section-header">
-            <div className="section-header-copy">
-              <span className="eyebrow">Detroit Website FAQ</span>
-
-              <h2 className="section-heading">
-                Common questions from Detroit business owners.
-              </h2>
-            </div>
-
-            <p className="section-header-description">
-              Clear answers help potential clients understand the project before
-              they contact Techuvo.
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            {frequentlyAskedQuestions.map((faq, index) => (
-              <details
-                key={faq.question}
-                className="group rounded-[1.4rem] border border-slate-200 bg-slate-50 p-5 open:bg-white open:shadow-md sm:p-6"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-5">
-                  <span className="flex items-center gap-4">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-50 text-xs font-extrabold text-blue-700">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-
-                    <span className="text-base font-bold text-slate-950 sm:text-lg">
-                      {faq.question}
-                    </span>
-                  </span>
-
-                  <span className="text-xl font-light text-blue-700 transition group-open:rotate-45">
-                    +
-                  </span>
-                </summary>
-
-                <p className="mt-5 border-t border-slate-200 pt-5 text-sm leading-7 text-slate-600 sm:ml-[3.25rem] sm:text-base">
-                  {faq.answer}
-                </p>
-              </details>
+      {/* 05 — HOW FUNDS WILL BE USED */}
+      <section className={`${section} bg-white`}>
+        <div className={container}>
+          <span className={eyebrow}>03 / Where your contribution goes</span>
+          <h2 className={heading}>Two priorities. One future.</h2>
+          <p className={`${body} mt-5 max-w-3xl`}>Contributions will support my medical needs and business development. I will prioritize these based on actual costs and needs as they arise.</p>
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
+            {[{ n: "01", title: "Medical expenses", detail: "Eye-related treatment, medical consultations, procedures and associated expenses." }, { n: "02", title: "Business startup capital", detail: "Software tools, development infrastructure, equipment and responsible marketing to help establish a sustainable source of income." }].map((item) => (
+              <article key={item.n} className="rounded-[1.5rem] border border-stone-200 bg-[#f7f5ef] p-6 sm:p-9"><span className="text-sm font-extrabold text-emerald-800">{item.n}</span><h3 className="mt-4 text-2xl font-bold tracking-tight">{item.title}</h3><p className="mt-4 leading-7 text-stone-600">{item.detail}</p></article>
             ))}
           </div>
+          <p className="mt-5 max-w-3xl text-sm leading-6 text-stone-500">These are intended uses, not fixed allocations. I will document how contributions are used through updates on this page.</p>
         </div>
       </section>
 
-      <section className="section architecture-grid">
-        <div className="site-container">
-          <div className="section-header">
-            <div className="section-header-copy">
-              <span className="eyebrow">Nearby Service Areas</span>
-
-              <h2 className="section-heading">
-                Techuvo also supports businesses across Metro Detroit.
-              </h2>
-            </div>
-
-            <p className="section-header-description">
-              Explore nearby location pages for more city-specific website and
-              digital service information.
-            </p>
+      {/* 06 — PROGRESS UPDATES */}
+      <section className={section}>
+        <div className={container}>
+          <span className={eyebrow}>04 / Progress and accountability</span>
+          <h2 className={heading}>Follow my journey.</h2>
+          <p className={`${body} mt-5 max-w-3xl`}>I plan to share meaningful milestones, medical progress I am comfortable making public, business accomplishments and how contributions have been used.</p>
+          <div className="mt-8 rounded-[1.5rem] border border-stone-200 bg-white p-6 sm:p-8">
+            <h3 className="text-xl font-bold">Where I am today</h3>
+            <ul className="mt-4 space-y-3 text-stone-700">
+              {["Registered Techuvo LLC", "Developed websites and software projects", "Invested my own money into business growth"].map((item) => <li key={item} className="flex gap-3 leading-7"><span aria-hidden="true" className="font-bold text-emerald-800">✓</span>{item}</li>)}
+            </ul>
           </div>
-
-          <div className="grid gap-5 md:grid-cols-3">
-            {nearbyLocations.map((location) => (
-              <Link
-                key={location.city}
-                to={location.to}
-                className="group rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-md"
-              >
-                <span className="text-xs font-extrabold uppercase tracking-[0.15em] text-blue-700">
-                  Michigan location
-                </span>
-
-                <h3 className="mt-4 text-2xl font-bold tracking-[-0.04em] text-slate-950">
-                  {location.city}
-                </h3>
-
-                <p className="mt-3 text-sm leading-7 text-slate-600">
-                  {location.description}
-                </p>
-
-                <span className="mt-6 inline-flex items-center gap-2 text-sm font-extrabold text-blue-700 transition group-hover:gap-3">
-                  Explore {location.city}
-                  <ArrowIcon />
-                </span>
-              </Link>
-            ))}
+          <div className="mt-5 space-y-4">
+            {updates.length ? updates.map((update, index) => <article key={`${update.date}-${index}`} className="rounded-2xl border border-stone-200 bg-white p-6"><time dateTime={update.date} className={eyebrow}>{update.date}</time><h3 className="mt-3 text-xl font-bold">{update.title}</h3><p className="mt-3 leading-7 text-stone-600">{update.detail}</p></article>) : <p className="rounded-2xl border border-stone-200 p-5 text-sm leading-7 text-stone-600">Fundraiser-specific spending and milestone updates will appear here as they become available.</p>}
           </div>
         </div>
       </section>
 
-      <section className="section bg-white">
-        <div className="site-container">
-          <div className="relative overflow-hidden rounded-[2rem] border border-slate-800 bg-slate-950 px-5 py-8 text-white shadow-[0_35px_90px_rgba(15,23,42,0.2)] sm:px-8 sm:py-10 lg:px-12 lg:py-14">
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 opacity-20"
-              style={{
-                backgroundImage:
-                  "linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)",
-                backgroundSize: "36px 36px",
-              }}
-            />
-
-            <div
-              aria-hidden="true"
-              className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-blue-500/35 blur-[100px]"
-            />
-
-            <div className="relative grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
-              <div>
-                <p className="text-xs font-extrabold uppercase tracking-[0.15em] text-blue-300">
-                  Detroit project intake
-                </p>
-
-                <h2 className="mt-4 max-w-4xl text-4xl font-bold tracking-[-0.055em] sm:text-5xl">
-                  Build a website that represents the level your Detroit
-                  business is reaching.
-                </h2>
-
-                <p className="mt-5 max-w-2xl text-base leading-8 text-slate-300">
-                  Tell Techuvo what your business does, what your current
-                  website is missing, and what you want customers to do next.
-                </p>
-              </div>
-
-              <Link
-                to="/contact"
-                className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-extrabold text-slate-950 transition hover:-translate-y-1 hover:bg-blue-50 sm:w-auto"
-              >
-                Start your Detroit website
-                <ArrowIcon />
-              </Link>
-            </div>
+      {/* 07 — CONTACT AND FINAL CALL TO ACTION */}
+      <section className="bg-emerald-950 py-16 text-white sm:py-24">
+        <div className={`${container} max-w-3xl text-center`}>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-200">Be part of my next chapter</p>
+          <h2 className="mt-4 text-4xl font-bold tracking-tight sm:text-6xl">Help me turn survival into independence.</h2>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-emerald-100">Whether you contribute, share my story or reach out with encouragement, thank you for taking the time to hear me.</p>
+          <div className="mt-8 flex flex-wrap items-start justify-center gap-3">
+            <button type="button" onClick={() => goTo("fundraiser-donate")} className={`${button} bg-white text-emerald-950 hover:bg-emerald-50`}>Make a contribution <Arrow /></button>
+            <ShareButton className={`${button} border border-emerald-400 text-white hover:bg-emerald-900`} />
           </div>
+          <p className="mt-8 text-sm text-emerald-100">Questions about my fundraiser? Contact me directly.</p>
+          <a href={`tel:${PHONE_LINK}`} className="mt-2 inline-block text-xl font-bold underline underline-offset-4">{PHONE_DISPLAY}</a>
         </div>
       </section>
-    </>
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:hidden">
+        <button type="button" onClick={() => goTo("fundraiser-donate")} className={`${primary} w-full`}>Support my journey <Arrow /></button>
+      </div>
+    </main>
   );
 }
 
