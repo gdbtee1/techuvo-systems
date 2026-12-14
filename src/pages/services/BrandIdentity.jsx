@@ -1,1111 +1,166 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-const bookingUrl = "#book-brand-call";
-const starterDepositUrl = "#starter-brand-deposit";
-const growthDepositUrl = "#growth-brand-deposit";
-const completeDepositUrl = "#complete-brand-deposit";
+// Keep this export name and filename to preserve the existing router import.
+// Change PAGE_PATH only if you move the page to a dedicated lead-generation route.
+const PAGE_PATH = "/services/brand-identity";
+const STRATEGY_PATH = "/contact";
+const AD_BUDGET = 1250;
+const MANAGEMENT = 250;
+const TOTAL = AD_BUDGET + MANAGEMENT;
+const BENCHMARK = "https://www.wordstream.com/blog/facebook-ads-benchmarks-2026";
+const MEDIA = `${import.meta.env.BASE_URL}lead-generation/`;
 
-const identityServices = [
-  {
-    number: "01",
-    title: "Logo Direction",
-    description:
-      "Create or refine a recognizable logo direction that reflects the personality, positioning, and professionalism of your business.",
-  },
-  {
-    number: "02",
-    title: "Color System",
-    description:
-      "Build a practical color palette that remains consistent across your website, social media, documents, and marketing materials.",
-  },
-  {
-    number: "03",
-    title: "Typography System",
-    description:
-      "Select and organize typefaces that improve readability, create hierarchy, and give your business a consistent visual voice.",
-  },
-  {
-    number: "04",
-    title: "Visual Style",
-    description:
-      "Define the imagery, shapes, spacing, interface elements, and creative direction that make your brand feel distinct.",
-  },
-  {
-    number: "05",
-    title: "Brand Guidelines",
-    description:
-      "Document how your identity should be used so future websites, advertisements, graphics, and documents remain consistent.",
-  },
-  {
-    number: "06",
-    title: "Digital Brand Assets",
-    description:
-      "Prepare practical assets for websites, social profiles, presentations, email signatures, and everyday business use.",
-  },
+// Job values are rounded examples of Angi 2026 national project averages.
+// CPL, close rate and contribution margin are editable modeling assumptions,
+// NOT measured niche averages or Techuvo campaign results.
+const trades = {
+  plumbing: { name: "Plumbing", job: "Water heater replacement", cpl: 45, close: 20, value: 1350, margin: 40, source: "https://www.angi.com/articles/how-much-does-water-heater-installation-cost.htm" },
+  hvac: { name: "HVAC", job: "HVAC system replacement", cpl: 65, close: 10, value: 7500, margin: 30, source: "https://www.angi.com/articles/insider-s-price-guide-new-heating-and-cooling-system.htm" },
+  roofing: { name: "Roofing", job: "Roof replacement", cpl: 80, close: 8, value: 9600, margin: 30, source: "https://www.angi.com/articles/how-much-does-roof-replacement-cost.htm" },
+  cleaning: { name: "Cleaning", job: "One-time deep cleaning", cpl: 30, close: 25, value: 260, margin: 45, source: "https://www.angi.com/articles/deep-cleaning-house-cost.htm" },
+  landscaping: { name: "Landscaping", job: "Landscaping installation project", cpl: 50, close: 15, value: 3500, margin: 35, source: "https://www.angi.com/articles/how-much-does-landscaping-cost.htm" },
+  remodeling: { name: "Remodeling", job: "Bathroom remodel", cpl: 100, close: 6, value: 12200, margin: 30, source: "https://www.angi.com/articles/how-much-does-bathroom-remodel-cost.htm" },
+};
+const steps = [
+  ["Understand your business", "We identify your services, target locations, ideal customers and acquisition goals."],
+  ["Build & launch", "We develop advertising creatives, lead capture forms and targeted campaigns."],
+  ["Deliver customer opportunities", "Incoming inquiries are routed directly to your business for follow-up."],
+  ["Optimize & improve", "We monitor campaign performance, lead quality and acquisition costs, using your feedback to improve the campaign."],
 ];
-
-const packages = [
-  {
-    name: "Brand Foundation",
-    price: "$399",
-    deposit: "$125 deposit",
-    timeline: "5–7 business days",
-    bestFor:
-      "New businesses that need a professional visual foundation before launching their website or marketing.",
-    features: [
-      "Brand discovery questionnaire",
-      "Primary logo direction",
-      "Core color palette",
-      "Primary typography selection",
-      "Basic brand usage sheet",
-      "Web-ready logo files",
-      "One revision round",
-    ],
-    depositUrl: starterDepositUrl,
-    highlighted: false,
-  },
-  {
-    name: "Growth Identity",
-    price: "$799",
-    deposit: "$250 deposit",
-    timeline: "7–12 business days",
-    bestFor:
-      "Growing businesses that need a stronger and more complete identity across multiple customer touchpoints.",
-    features: [
-      "Brand strategy session",
-      "Primary and secondary logo system",
-      "Expanded color palette",
-      "Typography hierarchy",
-      "Visual style direction",
-      "Social profile assets",
-      "Brand guideline document",
-      "Two revision rounds",
-    ],
-    depositUrl: growthDepositUrl,
-    highlighted: true,
-  },
-  {
-    name: "Complete Brand System",
-    price: "$1,499+",
-    deposit: "$450 deposit",
-    timeline: "2–4 weeks",
-    bestFor:
-      "Established companies that need a complete identity system for websites, presentations, documents, campaigns, and future growth.",
-    features: [
-      "Brand positioning workshop",
-      "Complete logo family",
-      "Advanced color and typography system",
-      "Photography and imagery direction",
-      "Graphic element system",
-      "Presentation and document styling",
-      "Social and digital asset package",
-      "Comprehensive brand guidelines",
-      "Priority implementation support",
-    ],
-    depositUrl: completeDepositUrl,
-    highlighted: false,
-  },
+const responsibilities = {
+  ours: ["Advertising strategy and campaign management", "Custom advertising creatives", "Geographic targeting", "Lead capture and initial filtering", "Direct lead delivery", "Ongoing performance optimization"],
+  yours: ["Promptly contact incoming leads", "Further qualify prospective customers", "Schedule consultations and estimates", "Close sales and fulfill services", "Provide feedback on lead quality"],
+};
+const fit = ["Have the capacity to take on additional customers.", "Have someone available to follow up with inquiries.", "Understand the value of investing in customer acquisition.", "Are prepared to invest $1,500 into their initial campaign."];
+const faqs = [
+  ["Do you guarantee a specific number of leads?", "No. Markets, seasons, offers and customer behavior vary. We continuously optimize for lead volume, relevance and acquisition costs, but cannot guarantee a specific result."],
+  ["Where does my advertising budget go?", "Your dedicated $1,250 advertising budget is allocated toward paid campaigns promoting your services within your target market. The introductory $250 management fee is separate."],
+  ["How will I receive my leads?", "Incoming inquiries are delivered through the agreed lead delivery system, such as CRM or email notifications. We confirm the workflow before launch."],
+  ["Do you close the leads for me?", "No. We generate customer opportunities and capture relevant information. Your team handles follow-up, final qualification and closing."],
+  ["Am I locked into a long-term contract?", "No. The initial partnership is a 30-day pilot. Continuation and standard management pricing are discussed and agreed upon before enrollment."],
+  ["Who owns the advertising assets?", "Advertising assets are owned and managed by Techuvo. Access, lead delivery, data handling and any other asset terms are clarified before enrollment."],
+  ["Will all the leads become paying customers within 30 days?", "No. Some inquiries will not qualify or convert. Larger projects may take weeks or months to close and complete. The calculator models potential revenue from the cohort of leads, not cash guaranteed during the pilot."],
 ];
+// Static Tailwind strings for production scanning.
+const colors = ["bg-[#ffdf80]", "bg-[#aeecef]", "bg-[#ddd2fa]", "bg-[#ffc1b8]", "bg-[#bfead3]", "bg-[#ffdf80]"];
+const frame = "border-[3px] border-slate-950 shadow-[6px_7px_0_#0f172a]";
+const primary = "inline-flex min-h-14 items-center justify-center gap-3 rounded-full border-[3px] border-slate-950 bg-[#ffe465] px-5 py-3 text-center text-sm font-black text-slate-950 shadow-[5px_6px_0_#0f172a] transition hover:-translate-y-0.5 hover:bg-[#ffda40] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";
+const secondary = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-[2px] border-slate-950 bg-white px-5 py-3 text-center text-sm font-black text-slate-950 shadow-[4px_4px_0_#0f172a] transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";
+const money = (n) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
+const one = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 1 });
+const multiple = (n) => `${n.toFixed(1)}×`;
+const clamp = (n, min, max) => Math.min(max, Math.max(min, Number(n) || 0));
 
-const processSteps = [
-  {
-    number: "01",
-    title: "Brand discovery",
-    description:
-      "We identify your audience, values, personality, competitors, current visual problems, and the impression your business needs to create.",
-  },
-  {
-    number: "02",
-    title: "Creative direction",
-    description:
-      "The visual strategy is defined through positioning, mood, typography, color, imagery, and the overall tone of the identity.",
-  },
-  {
-    number: "03",
-    title: "Identity development",
-    description:
-      "The selected direction is developed into a connected logo, color, typography, and visual system.",
-  },
-  {
-    number: "04",
-    title: "Refinement",
-    description:
-      "Feedback is reviewed and the strongest direction is refined for consistency, legibility, flexibility, and real-world use.",
-  },
-  {
-    number: "05",
-    title: "Asset delivery",
-    description:
-      "The final identity files, usage guidance, and digital assets are prepared for your website, social media, and business materials.",
-  },
-];
-
-const benefits = [
-  "A more professional first impression",
-  "Stronger visual recognition",
-  "Consistent customer touchpoints",
-  "Clearer marketing direction",
-  "Better website design alignment",
-  "More confidence when promoting the business",
-  "Reusable visual standards",
-  "A stronger foundation for future growth",
-];
-
-const frequentlyAskedQuestions = [
-  {
-    question: "What is included in a brand identity project?",
-    answer:
-      "The exact deliverables depend on the selected package. A project may include logo direction, color palettes, typography, visual styling, social assets, brand guidelines, and other practical materials.",
-  },
-  {
-    question: "Is a brand identity the same as a logo?",
-    answer:
-      "No. A logo is one part of a larger identity. A complete brand identity also includes color, typography, imagery, layout, visual rules, and the way those elements work together.",
-  },
-  {
-    question: "Can Techuvo redesign my existing logo?",
-    answer:
-      "Yes. Techuvo can refine or rebuild an existing identity while preserving recognizable elements that still support the business.",
-  },
-  {
-    question: "Will I receive files that I can use elsewhere?",
-    answer:
-      "Yes. Final deliverables can include web-ready logo files, transparent image files, scalable formats, color references, typography guidance, and other package-specific assets.",
-  },
-  {
-    question: "Can the new identity be applied to my website?",
-    answer:
-      "Yes. Techuvo can apply the identity to a new website or redesign your existing website as a separate or combined project.",
-  },
-  {
-    question: "What happens after I pay the deposit?",
-    answer:
-      "After the deposit is confirmed, you will complete the brand intake, book a strategy call, and provide any existing logos, references, or business materials needed to begin.",
-  },
-];
-
-const relatedServices = [
-  {
-    title: "Website Development",
-    description:
-      "Apply your new identity to a responsive website built around your services, audience, and business goals.",
-    to: "/services/website-development",
-  },
-  {
-    title: "Landing Pages",
-    description:
-      "Create focused campaign pages that use your visual identity consistently and guide visitors toward one action.",
-    to: "/services/landing-pages",
-  },
-  {
-    title: "Automation Systems",
-    description:
-      "Connect your customer-facing brand experience to organized lead capture, follow-up, and internal workflows.",
-    to: "/services/automation-systems",
-  },
-];
-
-function ArrowIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="button-icon"
-      fill="none"
-      viewBox="0 0 20 20"
-    >
-      <path
-        d="M4.5 10h11m-4.25-4.25L15.5 10l-4.25 4.25"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="1.7"
-      />
-    </svg>
-  );
+function calculate({ cpl, close, value, margin }) {
+  const leads = AD_BUDGET / Math.max(1, cpl);
+  const jobs = leads * close / 100;
+  const revenue = jobs * value;
+  const perJob = value * margin / 100;
+  const contribution = jobs * perJob;
+  return { leads, jobs, revenue, contribution, net: contribution - TOTAL,
+    roas: revenue / AD_BUDGET, allInReturn: revenue / TOTAL,
+    cac: jobs > 0 ? TOTAL / jobs : null,
+    breakEvenJobs: perJob > 0 ? Math.ceil(TOTAL / perJob) : null,
+    maxCpl: perJob * close / 100 * AD_BUDGET / TOTAL,
+  };
 }
-
-function CheckIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="h-4 w-4"
-      fill="none"
-      viewBox="0 0 20 20"
-    >
-      <path
-        d="m5 10.5 3 3L15 6.75"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="1.8"
-      />
-    </svg>
-  );
+function Eyebrow({ children }) { return <p className="text-[11px] font-black uppercase tracking-[0.2em] sm:text-xs">{children}</p>; }
+function Heading({ children, className = "" }) { return <h2 className={`mt-3 text-[clamp(2rem,5vw,4.2rem)] font-black leading-[0.98] tracking-[-0.055em] ${className}`}>{children}</h2>; }
+function Copy({ children, className = "" }) { return <p className={`text-base font-medium leading-relaxed text-slate-600 sm:text-lg ${className}`}>{children}</p>; }
+function Section({ id, background = "bg-[#fff8e9]", children }) { return <section id={id} className={`scroll-mt-24 border-t-[3px] border-slate-950 ${background}`}><div className="mx-auto w-full max-w-[86rem] px-5 py-14 sm:px-8 sm:py-20 lg:px-12">{children}</div></section>; }
+function StrategyButton({ children = "Get my custom lead generation strategy", className = "" }) { return <a href="#apply" className={`${primary} ${className}`}>{children}<span aria-hidden="true">↗</span></a>; }
+function CheckList({ items }) { return <ul className="mt-6 space-y-3">{items.map((item) => <li key={item} className="flex items-start gap-3 text-sm font-semibold leading-6 sm:text-base"><span aria-hidden="true" className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 border-slate-950 bg-[#a7eed0] text-xs font-black">✓</span><span>{item}</span></li>)}</ul>; }
+function Metric({ value, label, description, color, dark = false }) { return <article className={`${frame} min-w-0 p-4 sm:p-6 ${dark ? "bg-slate-950 text-white" : color}`}><p className="break-words text-3xl font-black leading-none tracking-[-0.055em] sm:text-4xl">{value}</p><h3 className="mt-3 text-sm font-black sm:text-base">{label}</h3>{description && <p className={`mt-2 text-xs font-medium leading-relaxed sm:text-sm ${dark ? "text-slate-300" : "text-slate-600"}`}>{description}</p>}</article>; }
+function ProofImage({ file, title, description }) {
+  const [status, setStatus] = useState("loading");
+  return <article className={`${frame} min-w-0 overflow-hidden bg-white`}>
+    {status !== "missing" && <img src={`${MEDIA}${file}`} alt={title} loading="lazy" onLoad={() => setStatus("ready")} onError={() => setStatus("missing")} className="block max-h-[30rem] w-full border-b-[3px] border-slate-950 object-contain bg-slate-100" />}
+    <div className="p-5"><Eyebrow>{status === "ready" ? "Campaign screenshot" : "What we track"}</Eyebrow><h3 className="mt-2 text-xl font-black tracking-tight">{title}</h3><p className="mt-2 text-sm leading-relaxed text-slate-600">{description}</p>{status === "missing" && <p className="mt-3 text-xs font-semibold text-slate-500">Screenshot not currently published.</p>}</div>
+  </article>;
 }
-
-function BrandIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="h-6 w-6"
-      fill="none"
-      viewBox="0 0 24 24"
-    >
-      <circle
-        cx="12"
-        cy="12"
-        r="8.5"
-        stroke="currentColor"
-        strokeWidth="1.7"
-      />
-      <path
-        d="M12 3.5v17M3.5 12h17"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeWidth="1.7"
-      />
-      <circle
-        cx="12"
-        cy="12"
-        r="3"
-        stroke="currentColor"
-        strokeWidth="1.7"
-      />
-    </svg>
-  );
+function NumberField({ label, value, onChange, min, max, suffix, step = 1 }) {
+  return <label className="block min-w-0"><span className="block text-sm font-black">{label}</span><div className="mt-2 flex min-w-0 items-center border-2 border-slate-950 bg-white focus-within:ring-2 focus-within:ring-slate-500"><input type="number" inputMode="decimal" min={min} max={max} step={step} value={value} onChange={(e) => onChange(e.target.value === "" ? "" : e.target.value)} onBlur={() => onChange(clamp(value, min, max))} className="w-full min-w-0 bg-transparent px-3 py-3 text-lg font-black outline-none"/><span className="shrink-0 px-3 text-xs font-bold text-slate-500">{suffix}</span></div></label>;
 }
-
-function BrandPreview() {
-  return (
-    <div className="surface-card overflow-hidden p-3 sm:p-4">
-      <div className="relative min-h-[34rem] overflow-hidden rounded-[1.5rem] bg-slate-950 p-5 text-white sm:p-7">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 opacity-20"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)",
-            backgroundSize: "32px 32px",
-          }}
-        />
-
-        <div
-          aria-hidden="true"
-          className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-500/30 blur-[90px]"
-        />
-
-        <div className="relative flex min-h-[30rem] flex-col">
-          <div className="flex items-center justify-between gap-4">
-            <p className="text-[0.68rem] font-extrabold uppercase tracking-[0.16em] text-blue-300">
-              Identity system
-            </p>
-
-            <span className="inline-flex items-center gap-2 text-[0.65rem] font-bold uppercase tracking-[0.12em] text-slate-400">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" />
-              Active
-            </span>
-          </div>
-
-          <div className="mt-8 rounded-[1.4rem] border border-white/10 bg-white/[0.055] p-5">
-            <div className="flex items-center justify-between gap-4">
-              <div className="grid h-16 w-16 place-items-center rounded-2xl bg-white text-2xl font-black tracking-[-0.08em] text-blue-700">
-                T
-              </div>
-
-              <span className="rounded-full border border-white/10 bg-white/[0.06] px-3 py-2 text-[0.62rem] font-extrabold uppercase tracking-[0.13em] text-blue-200">
-                Primary mark
-              </span>
-            </div>
-
-            <h2 className="mt-7 text-3xl font-bold tracking-[-0.045em] sm:text-4xl">
-              A connected visual system makes every customer touchpoint feel
-              intentional.
-            </h2>
-          </div>
-
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-[1.3rem] border border-white/10 bg-white/[0.055] p-4">
-              <p className="text-[0.65rem] font-extrabold uppercase tracking-[0.14em] text-slate-400">
-                Color system
-              </p>
-
-              <div className="mt-5 grid grid-cols-4 gap-2">
-                <span className="aspect-square rounded-xl bg-blue-600" />
-                <span className="aspect-square rounded-xl bg-sky-400" />
-                <span className="aspect-square rounded-xl bg-slate-200" />
-                <span className="aspect-square rounded-xl bg-white" />
-              </div>
-            </div>
-
-            <div className="rounded-[1.3rem] border border-white/10 bg-white/[0.055] p-4">
-              <p className="text-[0.65rem] font-extrabold uppercase tracking-[0.14em] text-slate-400">
-                Typography
-              </p>
-
-              <p className="mt-5 text-3xl font-black tracking-[-0.06em]">
-                Aa
-              </p>
-
-              <p className="mt-2 text-sm font-semibold text-slate-300">
-                Clear hierarchy across every screen.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-4 grid grid-cols-3 gap-3">
-            {[
-              "Website",
-              "Social",
-              "Documents",
-            ].map((item, index) => (
-              <div
-                key={item}
-                className="rounded-[1.1rem] border border-white/10 bg-white/[0.055] p-3"
-              >
-                <span className="text-xs font-extrabold text-blue-200">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-
-                <p className="mt-3 text-xs font-bold text-white">
-                  {item}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-auto border-t border-white/10 pt-6">
-            <p className="text-xs font-semibold leading-6 text-slate-400">
-              Every identity is designed for practical use across digital and
-              business materials.
-            </p>
-          </div>
+function Calculator() {
+  const [trade, setTrade] = useState("plumbing");
+  const [inputs, setInputs] = useState(() => ({ ...trades.plumbing }));
+  const selectTrade = (key) => { setTrade(key); setInputs({ ...trades[key] }); };
+  const update = (key, value) => setInputs((prev) => ({ ...prev, [key]: value }));
+  const model = { cpl: clamp(inputs.cpl, 1, 5000), close: clamp(inputs.close, 0, 100), value: clamp(inputs.value, 0, 1000000), margin: clamp(inputs.margin, 0, 100) };
+  const r = calculate(model);
+  const downside = calculate({ ...model, cpl: model.cpl * 1.5, close: model.close * 0.5 });
+  const cards = [
+    [money(AD_BUDGET), "Dedicated ad spend", "Plus $250 first-month management."],
+    [money(model.cpl), "Cost per inquiry", "Assumed advertising cost per raw lead."],
+    [one(r.leads), "Expected inquiries", "Advertising budget ÷ cost per lead."],
+    [`${one(model.close)}%`, "Lead-to-customer rate", "Out of all inquiries, including those that do not qualify."],
+    [one(r.jobs), "Expected customers", "Statistical estimate, not guaranteed jobs."],
+    [money(model.value), "Average job revenue", "Your average collected revenue per acquired customer."],
+  ];
+  return <Section id="calculator">
+    <div className="max-w-4xl"><Eyebrow>01 / The acquisition model</Eyebrow><Heading>What could $1,250 in advertising <span className="text-[#d83e49]">generate?</span></Heading><Copy className="mt-5">Select your industry and adjust the numbers to match your business. See what it takes to recover your full $1,500 campaign cost — before committing to a pilot.</Copy></div>
+    <div className="mt-9 grid gap-7 lg:grid-cols-[0.78fr_1.22fr] lg:items-start">
+      <div className={`${frame} bg-[#ddd2fa] p-5 sm:p-7`}>
+        <Eyebrow>Your business</Eyebrow>
+        <label className="mt-5 block text-sm font-black" htmlFor="trade-select">Select your industry</label><select id="trade-select" value={trade} onChange={(e) => selectTrade(e.target.value)} className="mt-2 w-full min-w-0 border-2 border-slate-950 bg-white px-3 py-3 text-lg font-black">{Object.entries(trades).map(([key, item]) => <option key={key} value={key}>{item.name}</option>)}</select>
+        <p className="mt-3 text-xs font-semibold leading-relaxed text-slate-600">Example service: {trades[trade].job}. Change the job value for the services you actually advertise.</p>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          <NumberField label="Cost per lead" value={inputs.cpl} min={1} max={5000} suffix="USD" onChange={(v) => update("cpl", v)} />
+          <NumberField label="Lead-to-sale rate" value={inputs.close} min={0} max={100} suffix="%" onChange={(v) => update("close", v)} />
+          <NumberField label="Average job revenue" value={inputs.value} min={0} max={1000000} suffix="USD" onChange={(v) => update("value", v)} />
+          <NumberField label="Job contribution margin" value={inputs.margin} min={0} max={100} suffix="%" onChange={(v) => update("margin", v)} />
         </div>
+        <p className="mt-4 text-xs font-semibold leading-relaxed text-slate-600">Margin means revenue remaining after direct job costs (labor, materials, subcontractors, etc.), before this campaign's costs and fixed overhead.</p>
+        <button type="button" onClick={() => selectTrade(trade)} className="mt-5 border-b-2 border-slate-950 pb-1 text-sm font-black">Reset example numbers ↺</button>
+        <div className="mt-5 border-t-2 border-slate-950 pt-4 text-xs leading-relaxed text-slate-700"><p>Market reference: $42.95 per home-improvement Meta lead, <a href={BENCHMARK} target="_blank" rel="noreferrer" className="font-bold underline">WordStream 2026</a>. This is a broad category, not a quote for your trade.</p><p className="mt-2">Job price example: <a href={trades[trade].source} target="_blank" rel="noreferrer" className="font-bold underline">Angi 2026 national project data</a>, rounded. All CPL presets, closing rates and margins are illustrative assumptions.</p></div>
+      </div>
+      <div aria-live="polite" className="min-w-0 space-y-5">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5">{cards.map(([v, label, desc], i) => <Metric key={label} value={v} label={label} description={desc} color={colors[i]} />)}</div>
+        <div className={`${frame} bg-slate-950 p-5 text-white sm:p-7`}><Eyebrow>Modeled campaign economics</Eyebrow><div className="mt-5 grid gap-5 sm:grid-cols-2"><div><p className="text-4xl font-black tracking-tight text-[#a7eed0] sm:text-5xl">{money(r.revenue)}</p><p className="mt-2 text-sm font-bold">Potential job revenue</p></div><div><p className="text-4xl font-black tracking-tight text-[#ffe465] sm:text-5xl">{multiple(r.roas)}</p><p className="mt-2 text-sm font-bold">Revenue / ad spend (ROAS)</p></div></div><div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/20 pt-5"><div><p className="text-xl font-black">{r.cac === null ? "—" : money(r.cac)}</p><p className="mt-1 text-xs text-slate-300">All-in cost per customer</p></div><div><p className="text-xl font-black">{multiple(r.allInReturn)}</p><p className="mt-1 text-xs text-slate-300">Revenue / full $1,500 cost</p></div><div><p className="text-xl font-black">{money(r.contribution)}</p><p className="mt-1 text-xs text-slate-300">Contribution before marketing</p></div><div><p className={`text-xl font-black ${r.net >= 0 ? "text-[#a7eed0]" : "text-[#ffc1b8]"}`}>{money(r.net)}</p><p className="mt-1 text-xs text-slate-300">Contribution after campaign cost*</p></div></div></div>
+        <div className={`${frame} bg-[#bfead3] p-5`}><Eyebrow>Break-even target</Eyebrow><h3 className="mt-2 text-2xl font-black tracking-tight">{r.breakEvenJobs === null ? "No break-even at this margin" : `${r.breakEvenJobs.toLocaleString()} completed ${r.breakEvenJobs === 1 ? "job" : "jobs"} to recover campaign cost`}</h3><p className="mt-2 text-sm leading-relaxed">At the selected closing rate and margin, the modeled maximum break-even ad cost per lead is <strong>{money(r.maxCpl)}</strong>.</p></div>
+        <div className={`${frame} bg-[#ffc1b8] p-5`}><Eyebrow>Downside scenario / stress test</Eyebrow><p className="mt-2 text-sm leading-relaxed">If lead costs rise 50% and your closing rate is cut in half, the same budget models {one(downside.leads)} inquiries, {one(downside.jobs)} customers and <strong>{money(downside.net)}</strong> in contribution after the campaign cost.</p></div>
+        <p className="text-xs font-medium leading-relaxed text-slate-600">*Not net profit: excludes fixed overhead, taxes and other sales costs. Fractional customer counts represent expected values, not actual jobs. Revenue assumes completed, collected jobs from the leads generated; it may arrive after the 30-day pilot. Zero sales are possible. This is a planning illustration, not a forecast or guarantee.</p>
       </div>
     </div>
-  );
+    <div className="mt-8 flex flex-col items-start justify-between gap-5 border-t-[3px] border-slate-950 pt-6 sm:flex-row sm:items-center"><p className="max-w-2xl text-lg font-black">Once real lead costs, close rates and margins are measured, we can make better-informed decisions about the next dollar of spend.</p><StrategyButton className="w-full shrink-0 sm:w-auto">Discuss my numbers</StrategyButton></div>
+  </Section>;
 }
 
 function BrandIdentity() {
   useEffect(() => {
-    const previousTitle = document.title;
-
-    document.title =
-      "Brand Identity Design | Logos, Colors & Brand Systems | Techuvo";
-
-    const description =
-      "Techuvo creates professional brand identity systems including logo direction, typography, color palettes, visual styling, digital assets, and brand guidelines.";
-
-    let metaDescription = document.querySelector(
-      'meta[name="description"]',
-    );
-
-    const createdDescription = !metaDescription;
-
-    if (!metaDescription) {
-      metaDescription = document.createElement("meta");
-      metaDescription.setAttribute("name", "description");
-      document.head.appendChild(metaDescription);
-    }
-
-    const previousDescription =
-      metaDescription.getAttribute("content");
-
-    metaDescription.setAttribute("content", description);
-
-    let canonical = document.querySelector(
-      'link[rel="canonical"]',
-    );
-
-    const createdCanonical = !canonical;
-
-    if (!canonical) {
-      canonical = document.createElement("link");
-      canonical.setAttribute("rel", "canonical");
-      document.head.appendChild(canonical);
-    }
-
-    const previousCanonical = canonical.getAttribute("href");
-
-    canonical.setAttribute(
-      "href",
-      "https://techuvo.dev/services/brand-identity",
-    );
-
-    const structuredData = document.createElement("script");
-
-    structuredData.id = "brand-identity-structured-data";
-    structuredData.type = "application/ld+json";
-
-    structuredData.textContent = JSON.stringify({
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "Service",
-          name: "Brand Identity Design",
-          provider: {
-            "@type": "Organization",
-            name: "Techuvo",
-            url: "https://techuvo.dev",
-          },
-          url: "https://techuvo.dev/services/brand-identity",
-          description,
-          serviceType: [
-            "Brand Identity Design",
-            "Logo Design",
-            "Color System Design",
-            "Typography Selection",
-            "Brand Guidelines",
-            "Digital Brand Assets",
-          ],
-          areaServed: "United States",
-        },
-        {
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            {
-              "@type": "ListItem",
-              position: 1,
-              name: "Home",
-              item: "https://techuvo.dev/",
-            },
-            {
-              "@type": "ListItem",
-              position: 2,
-              name: "Services",
-              item: "https://techuvo.dev/#services",
-            },
-            {
-              "@type": "ListItem",
-              position: 3,
-              name: "Brand Identity",
-              item: "https://techuvo.dev/services/brand-identity",
-            },
-          ],
-        },
-        {
-          "@type": "FAQPage",
-          mainEntity: frequentlyAskedQuestions.map((faq) => ({
-            "@type": "Question",
-            name: faq.question,
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: faq.answer,
-            },
-          })),
-        },
-      ],
-    });
-
-    document.head.appendChild(structuredData);
-
-    return () => {
-      document.title = previousTitle;
-
-      if (createdDescription) {
-        metaDescription.remove();
-      } else if (previousDescription !== null) {
-        metaDescription.setAttribute(
-          "content",
-          previousDescription,
-        );
-      } else {
-        metaDescription.removeAttribute("content");
-      }
-
-      if (createdCanonical) {
-        canonical.remove();
-      } else if (previousCanonical !== null) {
-        canonical.setAttribute("href", previousCanonical);
-      } else {
-        canonical.removeAttribute("href");
-      }
-
-      structuredData.remove();
+    const title = document.title;
+    document.title = "Home Service Lead Generation | 30-Day Pilot | Techuvo";
+    const cleanups = [];
+    const setHead = (selector, tag, attrs, field, value) => {
+      let el = document.querySelector(selector); const created = !el;
+      if (created) { el = document.createElement(tag); Object.entries(attrs).forEach(([k,v]) => el.setAttribute(k,v)); document.head.appendChild(el); }
+      const old = el.getAttribute(field); el.setAttribute(field, value);
+      cleanups.push(() => { if (created) el.remove(); else if (old === null) el.removeAttribute(field); else el.setAttribute(field, old); });
     };
+    setHead('meta[name="description"]', "meta", { name: "description" }, "content", "Fully managed lead generation for home-service businesses. Start with a $1,500 pilot, including $1,250 in advertising and $250 introductory management.");
+    setHead('link[rel="canonical"]', "link", { rel: "canonical" }, "href", `https://techuvo.dev${PAGE_PATH}`);
+    return () => { document.title = title; cleanups.forEach((fn) => fn()); };
   }, []);
-
-  return (
-    <>
-      <section className="hero-section architecture-grid">
-        <div
-          aria-hidden="true"
-          className="glow-orb"
-          style={{ left: "-8rem", top: "8rem" }}
-        />
-
-        <div
-          aria-hidden="true"
-          className="glow-orb glow-orb-secondary"
-          style={{ right: "-10rem", top: "10rem" }}
-        />
-
-        <div className="site-container">
-          <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-            <div>
-              <div className="inline-flex w-fit items-center gap-2 rounded-full border border-blue-200 bg-white/85 px-3.5 py-2 text-xs font-extrabold uppercase tracking-[0.14em] text-blue-700 shadow-sm backdrop-blur-xl">
-                <BrandIcon />
-                Brand Identity Design
-              </div>
-
-              <h1 className="page-heading mt-6">
-                Build a brand people can recognize, trust, and remember.
-              </h1>
-
-              <p className="body-large mt-6">
-                Techuvo creates connected brand identity systems that give your
-                business a more professional, consistent, and recognizable
-                presence.
-              </p>
-
-              <p className="body-copy mt-5 max-w-2xl">
-                Your identity should work everywhere your customers encounter
-                the business—from your website and social profiles to
-                presentations, documents, advertisements, and future campaigns.
-              </p>
-
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a
-                  href={bookingUrl}
-                  className="button button-primary"
-                >
-                  Book a brand strategy call
-                  <ArrowIcon />
-                </a>
-
-                <a
-                  href="#brand-packages"
-                  className="button button-secondary"
-                >
-                  View packages
-                  <ArrowIcon />
-                </a>
-              </div>
-
-              <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
-                {[
-                  "Logo and visual direction",
-                  "Color and typography systems",
-                  "Practical brand guidelines",
-                ].map((item) => (
-                  <div
-                    key={item}
-                    className="flex items-center gap-2 text-sm font-semibold text-slate-600"
-                  >
-                    <span className="grid h-6 w-6 place-items-center rounded-full bg-blue-50 text-blue-700">
-                      <CheckIcon />
-                    </span>
-
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <BrandPreview />
-          </div>
-        </div>
-      </section>
-
-      <section className="section bg-white">
-        <div className="site-container">
-          <div className="section-header">
-            <div className="section-header-copy">
-              <span className="eyebrow">
-                Identity Capabilities
-              </span>
-
-              <h2 className="section-heading">
-                Every visual decision should feel connected.
-              </h2>
-            </div>
-
-            <p className="section-header-description">
-              Techuvo develops the core elements your business needs to present
-              itself consistently across digital and physical customer
-              touchpoints.
-            </p>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {identityServices.map((item) => (
-              <article
-                key={item.number}
-                className="room-card min-h-[19rem]"
-              >
-                <div className="room-card-content">
-                  <div className="room-card-header">
-                    <span className="grid h-11 w-11 place-items-center rounded-xl border border-blue-200 bg-blue-50 text-xs font-extrabold text-blue-700">
-                      {item.number}
-                    </span>
-
-                    <span className="room-status">
-                      Available
-                    </span>
-                  </div>
-
-                  <h3 className="card-heading mt-6">
-                    {item.title}
-                  </h3>
-
-                  <p className="body-copy mt-4">
-                    {item.description}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section
-        id="brand-packages"
-        className="section architecture-grid"
-      >
-        <div className="site-container">
-          <div className="section-header">
-            <div className="section-header-copy">
-              <span className="eyebrow">
-                Brand Packages
-              </span>
-
-              <h2 className="section-heading">
-                Choose the identity system that matches your current stage.
-              </h2>
-            </div>
-
-            <p className="section-header-description">
-              Deposits reserve your project and are applied toward the final
-              package total. Every project begins with brand discovery.
-            </p>
-          </div>
-
-          <div className="grid gap-5 lg:grid-cols-3">
-            {packages.map((item) => (
-              <article
-                key={item.name}
-                className={`relative flex min-h-full flex-col overflow-hidden rounded-[1.7rem] border p-5 shadow-[0_18px_55px_rgba(15,23,42,0.08)] sm:p-7 ${
-                  item.highlighted
-                    ? "border-blue-500 bg-slate-950 text-white shadow-[0_30px_80px_rgba(37,99,235,0.22)]"
-                    : "border-slate-200 bg-white text-slate-950"
-                }`}
-              >
-                {item.highlighted && (
-                  <span className="absolute right-5 top-5 rounded-full bg-blue-500 px-3 py-1.5 text-[0.62rem] font-extrabold uppercase tracking-[0.13em] text-white">
-                    Most popular
-                  </span>
-                )}
-
-                <p
-                  className={`text-xs font-extrabold uppercase tracking-[0.15em] ${
-                    item.highlighted
-                      ? "text-blue-300"
-                      : "text-blue-700"
-                  }`}
-                >
-                  Brand package
-                </p>
-
-                <h3 className="mt-4 text-2xl font-bold tracking-[-0.04em] sm:text-3xl">
-                  {item.name}
-                </h3>
-
-                <p
-                  className={`mt-4 text-sm leading-7 ${
-                    item.highlighted
-                      ? "text-slate-300"
-                      : "text-slate-600"
-                  }`}
-                >
-                  {item.bestFor}
-                </p>
-
-                <div className="mt-7">
-                  <p className="text-4xl font-black tracking-[-0.055em]">
-                    {item.price}
-                  </p>
-
-                  <p
-                    className={`mt-2 text-sm font-bold ${
-                      item.highlighted
-                        ? "text-blue-200"
-                        : "text-blue-700"
-                    }`}
-                  >
-                    {item.deposit}
-                  </p>
-
-                  <p
-                    className={`mt-1 text-xs ${
-                      item.highlighted
-                        ? "text-slate-400"
-                        : "text-slate-500"
-                    }`}
-                  >
-                    Estimated timeline: {item.timeline}
-                  </p>
-                </div>
-
-                <div
-                  className={`my-7 h-px ${
-                    item.highlighted
-                      ? "bg-white/10"
-                      : "bg-slate-200"
-                  }`}
-                />
-
-                <ul className="space-y-3">
-                  {item.features.map((feature) => (
-                    <li
-                      key={feature}
-                      className="flex items-start gap-3"
-                    >
-                      <span
-                        className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full ${
-                          item.highlighted
-                            ? "bg-blue-500/20 text-blue-200"
-                            : "bg-blue-50 text-blue-700"
-                        }`}
-                      >
-                        <CheckIcon />
-                      </span>
-
-                      <span
-                        className={`text-sm leading-6 ${
-                          item.highlighted
-                            ? "text-slate-200"
-                            : "text-slate-700"
-                        }`}
-                      >
-                        {feature}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-auto grid gap-3 pt-8">
-                  <a
-                    href={item.depositUrl}
-                    className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-sm font-extrabold transition hover:-translate-y-1 ${
-                      item.highlighted
-                        ? "bg-white text-slate-950 hover:bg-blue-50"
-                        : "bg-blue-600 text-white hover:bg-blue-700"
-                    }`}
-                  >
-                    Pay down deposit
-                    <ArrowIcon />
-                  </a>
-
-                  <a
-                    href={bookingUrl}
-                    className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full border px-5 text-sm font-extrabold transition hover:-translate-y-1 ${
-                      item.highlighted
-                        ? "border-white/15 bg-white/[0.06] text-white hover:bg-white/[0.1]"
-                        : "border-slate-200 bg-white text-slate-950 hover:border-blue-200 hover:bg-blue-50"
-                    }`}
-                  >
-                    Book strategy call
-                    <ArrowIcon />
-                  </a>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          <p className="mt-5 text-center text-xs leading-6 text-slate-500">
-            Deposit and booking URLs are placeholders. Replace the constants at
-            the top of this file with your live Stripe and scheduling links.
-          </p>
-        </div>
-      </section>
-
-      <section className="section bg-white">
-        <div className="site-container">
-          <div className="section-header">
-            <div className="section-header-copy">
-              <span className="eyebrow">
-                Identity Process
-              </span>
-
-              <h2 className="section-heading">
-                A structured process from discovery to final assets.
-              </h2>
-            </div>
-
-            <p className="section-header-description">
-              Brand design should not begin with random colors and logos. Every
-              stage keeps the audience, positioning, visual direction, and
-              practical business use connected.
-            </p>
-          </div>
-
-          <div className="space-y-5">
-            {processSteps.map((step) => (
-              <article
-                key={step.number}
-                className="grid gap-5 rounded-[1.55rem] border border-slate-200 bg-slate-50 p-5 sm:grid-cols-[4rem_1fr] sm:p-7"
-              >
-                <span className="grid h-12 w-12 place-items-center rounded-2xl border border-blue-200 bg-blue-50 text-sm font-extrabold text-blue-700">
-                  {step.number}
-                </span>
-
-                <div>
-                  <h3 className="text-xl font-bold tracking-[-0.035em] text-slate-950">
-                    {step.title}
-                  </h3>
-
-                  <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base">
-                    {step.description}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section architecture-grid">
-        <div className="site-container">
-          <div className="grid gap-5 lg:grid-cols-[0.92fr_1.08fr]">
-            <div className="relative overflow-hidden rounded-[1.75rem] bg-slate-950 p-6 text-white shadow-[0_28px_75px_rgba(15,23,42,0.16)] sm:p-8 lg:p-10">
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 opacity-20"
-                style={{
-                  backgroundImage:
-                    "linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)",
-                  backgroundSize: "34px 34px",
-                }}
-              />
-
-              <div
-                aria-hidden="true"
-                className="absolute -right-20 -top-20 h-60 w-60 rounded-full bg-blue-500/30 blur-[90px]"
-              />
-
-              <div className="relative">
-                <p className="text-xs font-extrabold uppercase tracking-[0.15em] text-blue-300">
-                  Business impact
-                </p>
-
-                <h2 className="mt-4 text-3xl font-bold tracking-[-0.045em] sm:text-4xl">
-                  Consistency makes the business feel more established.
-                </h2>
-
-                <p className="mt-5 text-sm leading-7 text-slate-300 sm:text-base">
-                  A strong identity helps customers recognize your company,
-                  understand its personality, and experience the same level of
-                  professionalism across every interaction.
-                </p>
-
-                <a
-                  href={bookingUrl}
-                  className="mt-8 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-extrabold text-slate-950 transition hover:-translate-y-1 hover:bg-blue-50 sm:w-auto"
-                >
-                  Book a brand consultation
-                  <ArrowIcon />
-                </a>
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              {benefits.map((benefit, index) => (
-                <article
-                  key={benefit}
-                  className="flex items-center gap-4 rounded-[1.35rem] border border-slate-200 bg-white p-5 shadow-sm"
-                >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-xs font-extrabold text-blue-700">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-
-                  <p className="text-sm font-bold leading-6 text-slate-800">
-                    {benefit}
-                  </p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section bg-white">
-        <div className="site-container">
-          <div className="section-header">
-            <div className="section-header-copy">
-              <span className="eyebrow">
-                Brand Identity FAQ
-              </span>
-
-              <h2 className="section-heading">
-                Common questions before beginning your identity project.
-              </h2>
-            </div>
-
-            <p className="section-header-description">
-              Clear answers help you understand the deliverables, process, file
-              formats, and what happens after paying your deposit.
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            {frequentlyAskedQuestions.map((faq, index) => (
-              <details
-                key={faq.question}
-                className="group rounded-[1.4rem] border border-slate-200 bg-slate-50 p-5 open:bg-white open:shadow-md sm:p-6"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-5">
-                  <span className="flex items-center gap-4">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-50 text-xs font-extrabold text-blue-700">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-
-                    <span className="text-base font-bold text-slate-950 sm:text-lg">
-                      {faq.question}
-                    </span>
-                  </span>
-
-                  <span className="text-xl font-light text-blue-700 transition group-open:rotate-45">
-                    +
-                  </span>
-                </summary>
-
-                <p className="mt-5 border-t border-slate-200 pt-5 text-sm leading-7 text-slate-600 sm:ml-[3.25rem] sm:text-base">
-                  {faq.answer}
-                </p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section architecture-grid">
-        <div className="site-container">
-          <div className="section-header">
-            <div className="section-header-copy">
-              <span className="eyebrow">
-                Related Services
-              </span>
-
-              <h2 className="section-heading">
-                Apply your identity across a complete digital system.
-              </h2>
-            </div>
-
-            <p className="section-header-description">
-              Your brand becomes more valuable when the website, landing pages,
-              customer workflows, and business materials all use the same
-              visual direction.
-            </p>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-3">
-            {relatedServices.map((service) => (
-              <Link
-                key={service.to}
-                to={service.to}
-                className="group rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-md"
-              >
-                <span className="text-xs font-extrabold uppercase tracking-[0.15em] text-blue-700">
-                  Techuvo service
-                </span>
-
-                <h3 className="mt-4 text-2xl font-bold tracking-[-0.04em] text-slate-950">
-                  {service.title}
-                </h3>
-
-                <p className="mt-3 text-sm leading-7 text-slate-600">
-                  {service.description}
-                </p>
-
-                <span className="mt-6 inline-flex items-center gap-2 text-sm font-extrabold text-blue-700 transition group-hover:gap-3">
-                  Explore service
-                  <ArrowIcon />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section
-        id="book-brand-call"
-        className="section bg-white"
-      >
-        <div className="site-container">
-          <div className="relative overflow-hidden rounded-[2rem] border border-slate-800 bg-slate-950 px-5 py-8 text-white shadow-[0_35px_90px_rgba(15,23,42,0.2)] sm:px-8 sm:py-10 lg:px-12 lg:py-14">
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 opacity-20"
-              style={{
-                backgroundImage:
-                  "linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)",
-                backgroundSize: "36px 36px",
-              }}
-            />
-
-            <div
-              aria-hidden="true"
-              className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-blue-500/35 blur-[100px]"
-            />
-
-            <div className="relative grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
-              <div>
-                <p className="text-xs font-extrabold uppercase tracking-[0.15em] text-blue-300">
-                  Brand project intake
-                </p>
-
-                <h2 className="mt-4 max-w-4xl text-4xl font-bold tracking-[-0.055em] sm:text-5xl">
-                  Build an identity that makes your business easier to
-                  recognize and trust.
-                </h2>
-
-                <p className="mt-5 max-w-2xl text-base leading-8 text-slate-300">
-                  Share your current materials, business goals, audience, and
-                  the impression you want the brand to create.
-                </p>
-              </div>
-
-              <div className="grid w-full gap-3 sm:w-auto">
-                <a
-                  href={bookingUrl}
-                  className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-extrabold text-slate-950 transition hover:-translate-y-1 hover:bg-blue-50"
-                >
-                  Book strategy call
-                  <ArrowIcon />
-                </a>
-
-                <a
-                  href={growthDepositUrl}
-                  className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-6 text-sm font-extrabold text-white transition hover:-translate-y-1 hover:bg-white/[0.1]"
-                >
-                  Pay project deposit
-                  <ArrowIcon />
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 p-2 shadow-[0_-10px_35px_rgba(15,23,42,0.12)] backdrop-blur-xl lg:hidden">
-        <div className="mx-auto grid max-w-xl grid-cols-2 gap-2">
-          <a
-            href={bookingUrl}
-            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-center text-sm font-extrabold text-slate-950"
-          >
-            Book call
-          </a>
-
-          <a
-            href={growthDepositUrl}
-            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-blue-600 px-3 text-center text-sm font-extrabold text-white"
-          >
-            Pay deposit
-          </a>
-        </div>
+  return <div className="min-h-screen overflow-x-clip bg-[#fff8e9] pb-24 text-slate-950 lg:pb-0" style={{ fontFamily: 'inherit' }}>
+    <section className="relative" style={{ backgroundImage: "linear-gradient(rgba(15,23,42,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,.035) 1px, transparent 1px)", backgroundSize: "32px 32px" }}>
+      <div className="mx-auto flex max-w-[94rem] items-center justify-between gap-3 px-5 py-5 sm:px-8 lg:px-12"><Link to="/" className="flex items-center gap-3 font-black tracking-tight" aria-label="Techuvo company home"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-[3px] border-slate-950 bg-[#2bbdcc] shadow-[3px_4px_0_#0f172a]">T</span><span>Techuvo LLC</span></Link><Link to="/" className={`${secondary} !min-h-10 !px-3 !py-2 text-xs sm:text-sm`}>Company site ↗</Link></div>
+      <div className="mx-auto grid max-w-[94rem] items-center gap-10 px-5 pb-14 pt-7 sm:px-8 sm:pb-20 lg:grid-cols-[1.12fr_0.88fr] lg:gap-14 lg:px-12 lg:pt-12">
+        <div><Eyebrow>Fully managed lead generation / Home services</Eyebrow><h1 className="mt-5 text-[clamp(2.75rem,7vw,6.6rem)] font-black leading-[0.93] tracking-[-0.065em]">We generate the <span className="text-[#d83e49]">opportunities.</span><br/>You close the deals.</h1><Copy className="mt-6 max-w-2xl">Stop relying solely on referrals and inconsistent customer inquiries. Techuvo builds and manages targeted campaigns designed to connect your business with homeowners interested in your services.</Copy><p className="mt-5 text-lg font-black tracking-tight">$1,500 first-month investment <span className="block text-sm font-semibold text-slate-600 sm:inline">· $250 management + $1,250 ad spend</span></p><div className="mt-7 max-w-xl"><StrategyButton className="w-full"/><a href="#calculator" className={`${secondary} mt-3 w-full`}>See what your budget could generate ↓</a></div><p className="mt-6 text-xs font-bold leading-relaxed text-slate-600 sm:text-sm">Plumbing · HVAC · Roofing · Cleaning · Landscaping · Remodeling &amp; more</p></div>
+        <div className={`${frame} relative rounded-[1.8rem] bg-[#aeecef] p-4 sm:p-6`}><div className="rounded-[1.1rem] border-[3px] border-slate-950 bg-white p-5 sm:p-7"><div className="flex items-center justify-between gap-2 border-b-2 border-slate-950 pb-4"><Eyebrow>30-day pilot</Eyebrow><span className="rounded-full border-2 border-slate-950 bg-[#bfead3] px-3 py-1 text-[10px] font-black uppercase">First month</span></div><p className="mt-5 text-[clamp(3rem,8vw,5.4rem)] font-black leading-none tracking-[-0.07em]">$1,500</p><p className="mt-2 font-black">Total initial investment</p><div className="mt-6 space-y-3"><div className="flex items-center justify-between gap-3 border-2 border-slate-950 bg-[#ffdf80] p-4"><span className="text-sm font-black">Dedicated ad budget</span><strong className="text-2xl tracking-tight">$1,250</strong></div><div className="flex items-center justify-between gap-3 border-2 border-slate-950 bg-[#ddd2fa] p-4"><span className="text-sm font-black">Introductory management</span><strong className="text-2xl tracking-tight">$250</strong></div></div><div className="mt-5 flex h-4 overflow-hidden border-2 border-slate-950" aria-label="83.3 percent ad spend, 16.7 percent management"><div className="bg-[#ffdf80]" style={{width: `${AD_BUDGET/TOTAL*100}%`}}/><div className="flex-1 border-l-2 border-slate-950 bg-[#ddd2fa]"/></div><p className="mt-3 text-xs font-bold leading-relaxed text-slate-600">83% of your initial budget goes toward paid advertising. No long-term commitment.</p></div></div>
       </div>
-    </>
-  );
+    </section>
+    <Section background="bg-[#ddd2fa]"><div className="grid gap-8 lg:grid-cols-2 lg:items-center"><div><Eyebrow>Built for customer acquisition</Eyebrow><Heading>Your business needs customers, <span className="text-[#b92d3e]">not just clicks.</span></Heading><Copy className="mt-5">We focus on relevant customer inquiries within your service area, delivered directly to your business. No complicated ad platforms to manage or creatives to develop yourself.</Copy></div><div className="grid gap-4"><article className={`${frame} bg-[#aeecef] p-5`}><Eyebrow>Techuvo handles the marketing</Eyebrow><h3 className="mt-2 text-2xl font-black tracking-tight">Target → capture → deliver</h3><p className="mt-2 text-sm font-medium leading-relaxed">Campaigns, creatives and initial lead filtering designed around your services and location.</p></article><article className={`${frame} bg-[#ffe465] p-5`}><Eyebrow>Your team handles sales</Eyebrow><h3 className="mt-2 text-2xl font-black tracking-tight">Contact → qualify → close</h3><p className="mt-2 text-sm font-medium leading-relaxed">Respond promptly, schedule estimates and turn the right opportunities into completed jobs.</p></article></div></div></Section>
+    <Calculator />
+    <Section background="bg-[#aeecef]"><Eyebrow>02 / Campaign activity</Eyebrow><Heading>Real campaigns. Real lead activity.</Heading><Copy className="mt-5 max-w-3xl">We use targeted advertising, lead capture and direct delivery systems. Our approach is built around measurable performance, continuous testing and feedback on lead quality.</Copy><div className="mt-8 grid gap-6 md:grid-cols-2"><ProofImage file="meta-dashboard.jpg" title="Advertising campaign dashboard" description="Spend, cost per lead, campaign performance and testing."/><ProofImage file="lead-activity.jpg" title="Incoming lead activity" description="Captured inquiries and their follow-up status."/></div><p className="mt-5 text-xs font-semibold leading-relaxed text-slate-600">Any published screenshots show historical activity, not a promise of future performance. Lead inquiries are not the same as closed sales.</p></Section>
+    <Section><Eyebrow>03 / Our process</Eyebrow><Heading>How it works.</Heading><div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{steps.map(([name, text], i) => <article key={name} className={`${frame} ${colors[i]} p-5 sm:p-6`}><p className="text-3xl font-black tracking-tight">0{i+1}</p><h3 className="mt-5 text-2xl font-black leading-tight tracking-tight">{name}</h3><p className="mt-3 text-sm font-medium leading-relaxed">{text}</p></article>)}</div></Section>
+    <Section background="bg-[#ddd2fa]"><Eyebrow>04 / Clear responsibilities</Eyebrow><Heading>One partnership. Two roles.</Heading><div className="mt-8 grid gap-6 md:grid-cols-2"><article className={`${frame} bg-[#aeecef] p-6 sm:p-8`}><h3 className="text-3xl font-black tracking-tight">Our responsibility</h3><CheckList items={responsibilities.ours}/></article><article className={`${frame} bg-[#ffe465] p-6 sm:p-8`}><h3 className="text-3xl font-black tracking-tight">Your responsibility</h3><CheckList items={responsibilities.yours}/></article></div><p className="mt-8 max-w-4xl text-2xl font-black leading-tight tracking-tight sm:text-3xl">Our job is to generate opportunities and customer interest. Your team's job is to convert those opportunities into revenue.</p></Section>
+    <Section id="pilot"><Eyebrow>05 / The offer</Eyebrow><Heading>Start with a 30-day pilot.</Heading><div className="mt-8 grid gap-6 lg:grid-cols-[1fr_0.9fr]"><article className={`${frame} bg-[#ffdf80] p-6 sm:p-8`}><p className="text-6xl font-black leading-none tracking-[-0.07em] sm:text-7xl">$1,500</p><p className="mt-2 text-lg font-black">Total initial investment</p><div className="mt-7 space-y-5"><div className="border-t-2 border-slate-950 pt-5"><h3 className="text-2xl font-black tracking-tight">$250 — First-month management</h3><p className="mt-2 text-sm leading-relaxed">Campaign setup, creative development, management, lead delivery and optimization.</p></div><div className="border-t-2 border-slate-950 pt-5"><h3 className="text-2xl font-black tracking-tight">$1,250 — Advertising budget</h3><p className="mt-2 text-sm leading-relaxed">Allocated toward paid campaigns promoting your services.</p></div></div></article><article className={`${frame} bg-white p-6 sm:p-8`}><h3 className="text-2xl font-black tracking-tight">Everything you need to launch</h3><CheckList items={["Fully managed advertising", "Transparent budget allocation", "Direct lead delivery", "Performance tracking", "No long-term commitment"]}/><StrategyButton className="mt-7 w-full">Request my custom strategy</StrategyButton></article></div><p className="mt-6 max-w-4xl text-sm leading-relaxed text-slate-600">Advertising assets are owned and managed by Techuvo. Lead volume, acquisition costs and sales outcomes vary by market, budget and sales performance. Renewal and standard pricing are agreed upon before enrollment.</p></Section>
+    <Section background="bg-[#bfead3]"><div className="grid gap-7 lg:grid-cols-2 lg:items-center"><div><Eyebrow>06 / A good fit</Eyebrow><Heading>Built for businesses ready to grow.</Heading><Copy className="mt-5">Our service is best suited for established home-service businesses with the ability to act on the opportunities they receive.</Copy></div><article className={`${frame} bg-white p-6 sm:p-8`}><CheckList items={fit}/></article></div></Section>
+    <Section><Eyebrow>07 / Before you start</Eyebrow><Heading>Frequently asked questions.</Heading><div className="mt-8 grid gap-3">{faqs.map(([question, answer]) => <details key={question} className="group border-[2px] border-slate-950 bg-white px-5 py-4 open:shadow-[4px_4px_0_#0f172a]"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-black sm:text-lg">{question}<span aria-hidden="true" className="text-xl group-open:rotate-45">+</span></summary><p className="mt-4 border-t border-slate-200 pt-4 text-sm leading-relaxed text-slate-600 sm:text-base">{answer}</p></details>)}</div></Section>
+    <Section id="apply" background="bg-[#ddd2fa]"><div className={`${frame} bg-slate-950 p-6 text-white sm:p-10 lg:p-14`}><Eyebrow>08 / Strategy call</Eyebrow><Heading>Ready to generate more <span className="text-[#ffe465]">customer opportunities?</span></Heading><p className="mt-5 max-w-2xl text-base font-medium leading-relaxed text-slate-300 sm:text-lg">Tell us about your business. We'll evaluate your market, services and customer acquisition goals to determine whether our partnership is a good fit.</p><div className="mt-7 flex flex-col gap-4 sm:flex-row"><Link to={STRATEGY_PATH} className={`${primary} !shadow-none`}>Apply for a strategy call ↗</Link><a href="tel:+13134507265" className="inline-flex min-h-14 items-center justify-center rounded-full border-2 border-white px-5 text-center text-sm font-black text-white">Call (313) 450-7265</a></div><p className="mt-5 text-xs font-semibold text-slate-300">$1,500 initial investment · 30-day pilot · No long-term commitment</p></div></Section>
+    <footer className="border-t-[3px] border-slate-950 bg-[#fff8e9] px-5 py-8 text-center text-xs font-black uppercase tracking-widest">Techuvo LLC | Digital Growth Partner</footer>
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t-[3px] border-slate-950 bg-[#fff8e9] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"><a href="#apply" className={`${primary} w-full !min-h-12 !shadow-[3px_3px_0_#0f172a]`}>Get my strategy · $1,500 pilot ↗</a></div>
+  </div>;
 }
-
 export default BrandIdentity;
