@@ -76,7 +76,7 @@ function LiveBooking() {
     }).catch(() => { if (active) setStatus("error"); });
     return () => { active = false; window.removeEventListener("message", onMessage); node.replaceChildren(); };
   }, []);
-  return <div className="overflow-hidden rounded-[1.5rem] border-[3px] border-slate-950 bg-white shadow-[7px_8px_0_#0f172a]">
+  return <div className="min-w-0 max-w-full overflow-hidden rounded-[1.5rem] border-[3px] border-slate-950 bg-white shadow-[7px_8px_0_#0f172a]">
     {status === "loading" && <p role="status" className="p-4 text-center text-sm text-slate-500">Loading appointment calendar…</p>}
     {status === "error" && <p role="alert" className="p-4 text-center text-sm text-red-700">The calendar could not load. Use the scheduling link below.</p>}
     <div ref={host} className="w-full" style={{ height: status === "error" ? 0 : 780 }} />
@@ -94,6 +94,7 @@ function RequestCalendar() {
   const [selectedTime, setSelectedTime] = useState("");
   const [step, setStep] = useState(1);
   const [status, setStatus] = useState("idle");
+  const [submissionError, setSubmissionError] = useState("");
   const [details, setDetails] = useState({ name: "", email: "", phone: "", business: "", market: "", service: "", budget: "", website: "", message: "" });
   const heading = useRef(null);
   const lock = useRef(false);
@@ -104,7 +105,7 @@ function RequestCalendar() {
   const canContinue = validDate(selectedDate) && requestTimes.includes(selectedTime);
   const days = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 0, 12)).getUTCDate();
   const firstDay = month.getUTCDay();
-  const inputClass = "mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-base text-slate-950 outline-none focus:border-slate-950 focus:ring-2 focus:ring-[#aeecef]";
+  const inputClass = "mt-1.5 min-w-0 max-w-full w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-base text-slate-950 outline-none focus:border-slate-950 focus:ring-2 focus:ring-[#aeecef]";
   const buttonClass = "w-full rounded-xl border-2 border-slate-950 bg-[#ffe465] px-5 py-3.5 text-sm font-black text-slate-950 shadow-[3px_4px_0_#0f172a] transition hover:bg-[#ffdf80] disabled:cursor-not-allowed disabled:opacity-40";
   async function submit(event) {
     event.preventDefault();
@@ -113,6 +114,7 @@ function RequestCalendar() {
     if (Object.entries(details).some(([key, value]) => !["message", "website"].includes(key) && !value.trim()) || details.phone.replace(/\D/g, "").length < 10 || !services.includes(details.service) || !budgetOptions.includes(details.budget)) { setStatus("validation"); return; }
     lock.current = true;
     setStatus("submitting");
+    setSubmissionError("");
     const data = new FormData();
     Object.entries(details).forEach(([key, value]) => data.append(key, value.trim()));
     data.append("_subject", "New Techuvo lead generation strategy call request");
@@ -126,22 +128,29 @@ function RequestCalendar() {
     ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach((key) => { if (utm.has(key)) data.append(key, utm.get(key)); });
     try {
       const response = await fetch(formEndpoint, { method: "POST", body: data, headers: { Accept: "application/json" } });
-      if (!response.ok) throw new Error("Submission failed");
+      const result = await response.json().catch(() => null);
+      if (!response.ok || result?.ok === false || result?.errors?.length) {
+        const message = result?.errors?.map((item) => item.message).filter(Boolean).join("; ") || result?.error || `Formspree returned HTTP ${response.status}`;
+        throw new Error(message);
+      }
       track("Lead", { content_name: "Lead Generation Strategy Call Request", content_category: "Home Service Lead Generation" });
       moveStep(3);
-    } catch { setStatus("error"); }
+    } catch (error) {
+      setSubmissionError(error instanceof Error ? error.message : "Network error");
+      setStatus("error");
+    }
     finally { lock.current = false; }
   }
-  return <div className="overflow-hidden rounded-[1.5rem] border-[3px] border-slate-950 bg-white shadow-[7px_8px_0_#0f172a]">
+  return <div className="min-w-0 max-w-full overflow-hidden rounded-[1.5rem] border-[3px] border-slate-950 bg-white shadow-[7px_8px_0_#0f172a]">
     <div className="flex items-center gap-3 border-b border-slate-200 px-5 py-4 sm:px-7">
       <span className="text-xs font-bold uppercase tracking-wider text-slate-950">{step === 3 ? "Request received" : `Step ${step} of 2`}</span>
       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-slate-950 transition-all" style={{ width: step === 1 ? "50%" : "100%" }} /></div>
     </div>
-    <div className="p-5 sm:p-7">
+    <div className="min-w-0 p-3 sm:p-7">
       {step === 1 && <>
         <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold tracking-tight text-slate-950 outline-none">Select a date & time</h2>
         <p className="mt-2 text-sm leading-6 text-slate-500">Choose your preferred time for a 30-minute phone consultation. We will confirm availability after receiving your request.</p>
-        <div className="mt-7 grid gap-7 sm:grid-cols-[1.1fr_0.9fr]">
+        <div className="mt-7 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
           <div className="min-w-0">
             <div className="mb-4 flex items-center justify-between gap-2">
               <button type="button" aria-label="Previous month" disabled={month <= firstOfMonth(todayDate)} onClick={() => setMonth(firstOfMonth(month, -1))} className="grid h-10 w-10 place-items-center rounded-full text-slate-950 hover:bg-blue-50 disabled:opacity-25"><Icon name="left" /></button>
@@ -172,26 +181,26 @@ function RequestCalendar() {
         <button type="button" disabled={status === "submitting"} onClick={() => moveStep(1)} className="mb-5 inline-flex items-center gap-1 text-sm font-semibold text-slate-950"><Icon name="left" className="h-4 w-4" /> Change date or time</button>
         <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold tracking-tight text-slate-950 outline-none">Tell us about your business</h2>
         <p className="mt-3 rounded-xl bg-[#aeecef] px-4 py-3 text-sm font-medium leading-6 text-slate-950">{formatDate(selectedDate)} · {selectedTime} ET<br />Preferred appointment – pending confirmation</p>
-        <form onSubmit={submit} className="mt-6 grid gap-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="text-sm font-semibold text-slate-700">Full name<input className={inputClass} name="name" autoComplete="name" value={details.name} onChange={setField} required /></label>
-            <label className="text-sm font-semibold text-slate-700">Phone number<input className={inputClass} name="phone" type="tel" autoComplete="tel" value={details.phone} onChange={setField} required /></label>
+        <form onSubmit={submit} className="mt-6 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
+            <label className="min-w-0 break-words text-sm font-semibold text-slate-700">Full name<input className={inputClass} name="name" autoComplete="name" value={details.name} onChange={setField} required /></label>
+            <label className="min-w-0 break-words text-sm font-semibold text-slate-700">Phone number<input className={inputClass} name="phone" type="tel" autoComplete="tel" value={details.phone} onChange={setField} required /></label>
           </div>
-          <label className="text-sm font-semibold text-slate-700">Email address<input className={inputClass} name="email" type="email" autoComplete="email" value={details.email} onChange={setField} required /></label>
-          <label className="text-sm font-semibold text-slate-700">Business name<input className={inputClass} name="business" autoComplete="organization" value={details.business} onChange={setField} required /></label>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="text-sm font-semibold text-slate-700">Industry<select className={inputClass} name="service" value={details.service} onChange={setField} required><option value="" disabled>Select your industry</option>{services.map((service) => <option key={service}>{service}</option>)}</select></label>
-            <label className="text-sm font-semibold text-slate-700">Target service area<input className={inputClass} name="market" value={details.market} onChange={setField} placeholder="City / state or region" required /></label>
+          <label className="min-w-0 break-words text-sm font-semibold text-slate-700">Email address<input className={inputClass} name="email" type="email" autoComplete="email" value={details.email} onChange={setField} required /></label>
+          <label className="min-w-0 break-words text-sm font-semibold text-slate-700">Business name<input className={inputClass} name="business" autoComplete="organization" value={details.business} onChange={setField} required /></label>
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
+            <label className="min-w-0 break-words text-sm font-semibold text-slate-700">Industry<select className={inputClass} name="service" value={details.service} onChange={setField} required><option value="" disabled>Select your industry</option>{services.map((service) => <option key={service}>{service}</option>)}</select></label>
+            <label className="min-w-0 break-words text-sm font-semibold text-slate-700">Target service area<input className={inputClass} name="market" value={details.market} onChange={setField} placeholder="City / state or region" required /></label>
           </div>
-          <label className="text-sm font-semibold text-slate-700">Business website (optional)<input className={inputClass} name="website" inputMode="url" value={details.website} onChange={setField} placeholder="yourbusiness.com" /></label>
-          <fieldset className="rounded-xl border-2 border-slate-950 bg-[#fff8e9] p-4">
-            <legend className="px-1 text-sm font-black text-slate-950">Are you prepared to invest $1,500 into a 30-day pilot?</legend>
+          <label className="min-w-0 break-words text-sm font-semibold text-slate-700">Business website (optional)<input className={inputClass} name="website" inputMode="url" value={details.website} onChange={setField} placeholder="yourbusiness.com" /></label>
+          <fieldset className="min-w-0 w-full max-w-full rounded-xl border-2 border-slate-950 bg-[#fff8e9] p-3 sm:p-4">
+            <legend className="max-w-full whitespace-normal break-words px-1 text-sm font-black text-slate-950">Are you prepared to invest $1,500 into a 30-day pilot?</legend>
             <p className="mb-3 text-xs leading-5 text-slate-600">$250 management + $1,250 dedicated advertising budget. No payment is required to request this call.</p>
-            {budgetOptions.map((option) => <label key={option} className="mb-2 flex cursor-pointer items-start gap-3 rounded-lg border border-slate-300 bg-white p-3 text-sm font-semibold"><input type="radio" className="mt-1 accent-slate-950" name="budget" value={option} checked={details.budget === option} onChange={setField} required />{option}</label>)}
+            {budgetOptions.map((option) => <label key={option} className="mb-2 grid min-w-0 w-full cursor-pointer grid-cols-[20px_minmax(0,1fr)] items-start gap-3 rounded-lg border border-slate-300 bg-white p-3 text-sm font-semibold"><input type="radio" className="!m-0 !mt-1 !h-5 !w-5 !min-w-0 !max-w-[20px] !min-h-0 !p-0 !rounded-full !appearance-auto accent-slate-950" name="budget" value={option} checked={details.budget === option} onChange={setField} required /><span className="min-w-0 whitespace-normal break-words leading-6">{option}</span></label>)}
           </fieldset>
-          <label className="text-sm font-semibold text-slate-700">What are your customer acquisition goals? (optional)<textarea className={inputClass} rows={3} name="message" value={details.message} onChange={setField} placeholder="Services you want to promote, average job value or number of new customers you need" /></label>
+          <label className="min-w-0 break-words text-sm font-semibold text-slate-700">What are your customer acquisition goals? (optional)<textarea className={inputClass} rows={3} name="message" value={details.message} onChange={setField} placeholder="Services you want to promote, average job value or number of new customers you need" /></label>
           {status === "validation" && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">Complete the required fields and enter a valid phone number.</p>}
-          {status === "error" && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">Your request could not be submitted. Please try again.</p>}
+          {status === "error" && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">Your request could not be submitted. {submissionError} Please try again.</p>}
           <button type="submit" disabled={status === "submitting"} className={buttonClass}>{status === "submitting" ? "Submitting…" : "Request my strategy call"}</button>
           <p className="text-xs leading-5 text-slate-500">By submitting, you agree to be contacted by Techuvo about this request. Your information is used to evaluate fit and coordinate the call. No payment or confirmed appointment is created.</p>
         </form>
@@ -208,18 +217,18 @@ function RequestCalendar() {
 
 export default function Contact() {
   usePageMeta();
-  return <main className="min-h-screen bg-[#fff8e9] pb-12 text-slate-950">
-    <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-12 lg:py-16">
+  return <main className="min-w-0 min-h-screen bg-[#fff8e9] pb-12 text-slate-950">
+    <div className="mx-auto min-w-0 max-w-6xl px-4 py-7 sm:px-6 sm:py-12 lg:py-16">
       <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
         <Link to="/" className="inline-flex items-center gap-3 font-black"><span className="grid h-11 w-11 place-items-center rounded-xl border-[3px] border-slate-950 bg-[#2bbdcc] shadow-[3px_4px_0_#0f172a]">T</span>Techuvo LLC</Link>
         <Link to="/services/brand-identity" className="rounded-full border-2 border-slate-950 bg-white px-4 py-2 text-xs font-black shadow-[2px_3px_0_#0f172a]">← Back to the offer</Link>
       </div>
       <div className="mb-8 max-w-4xl sm:mb-10">
         <span className="inline-flex items-center gap-2 rounded-full border-2 border-slate-950 bg-[#ddd2fa] px-4 py-2 text-xs font-black uppercase tracking-wider">Home service businesses</span>
-        <h1 className="mt-5 text-[clamp(2.6rem,6.5vw,4.8rem)] font-black leading-[0.95] tracking-[-0.06em]">Let's map out your <span className="text-[#d83e49]">customer acquisition strategy.</span></h1>
+        <h1 className="mt-5 break-words text-[clamp(2rem,6.5vw,4.8rem)] font-black leading-[0.95] tracking-[-0.06em]">Let's map out your <span className="text-[#d83e49]">customer acquisition strategy.</span></h1>
         <p className="mt-4 max-w-2xl text-base font-medium leading-7 text-slate-600">Choose a time to discuss your market, lead costs, sales process and the economics of your next customer.</p>
       </div>
-      <div className="grid items-start gap-5 lg:grid-cols-[0.82fr_1.55fr] lg:gap-8">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.55fr)] lg:gap-8">
         <aside className="rounded-[1.5rem] border-[3px] border-slate-950 bg-[#aeecef] p-5 shadow-[6px_7px_0_#0f172a] sm:p-7">
           <div className="grid h-11 w-11 place-items-center rounded-xl border-2 border-slate-950 bg-white"><Icon name="calendar" className="h-6 w-6" /></div>
           <h2 className="mt-4 text-2xl font-black tracking-tight">Lead Generation Strategy Call</h2>
